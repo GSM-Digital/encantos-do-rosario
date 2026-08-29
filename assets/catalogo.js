@@ -539,7 +539,7 @@
       const lines = [
         `Olá, Aline! Tudo bem? Meu nome é ${customerName}.`,
         '',
-        'Enviei esta seleção pelo site e me interessei por:'
+        'Separei estas peças no catálogo da Encantos do Rosário:'
       ];
 
       items.forEach((item, index) => {
@@ -558,7 +558,7 @@
         '',
         `Total estimado: ${formatCurrency(total)}`,
         '',
-        'Gostaria de continuar o atendimento por aqui.'
+        'Você pode confirmar a disponibilidade e me orientar sobre o prazo e os próximos passos para concluir o pedido?'
       );
 
       return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
