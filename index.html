@@ -1437,6 +1437,7 @@
       scroll-snap-type: inline proximity;
       scrollbar-width: none;
       -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
     }
 
     .products-filter::-webkit-scrollbar { display: none; }
@@ -3190,7 +3191,7 @@
 
         <div class="products-content">
           <nav class="products-filter-shell motion-reveal motion-delay-3" aria-label="Filtrar produtos por categoria">
-            <div class="products-filter" data-products-filter>
+            <div class="products-filter" data-products-filter data-lenis-prevent data-lenis-prevent-wheel data-lenis-prevent-touch>
               <button class="products-filter-button" type="button" data-category="todos" aria-pressed="true">Todos</button>
               <button class="products-filter-button" type="button" data-category="tercos" aria-pressed="false">Terços</button>
               <button class="products-filter-button" type="button" data-category="pulseiras" aria-pressed="false">Pulseiras</button>
