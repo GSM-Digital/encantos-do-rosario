@@ -7,6 +7,7 @@
 
   const STORAGE_KEY = 'encantos_catalog_selection_v1';
   const MAX_QUANTITY = 99;
+  const WHATSAPP_NUMBER = '5562981112376';
   const PRICES = Object.freeze({
     classica: Object.freeze({ cordao: 60, contrapino: 75 }),
     premium: Object.freeze({ cordao: 75, contrapino: 90 }),
@@ -83,6 +84,21 @@
     const mysteries = config.mysteries ? PRICES.mysteries : 0;
     const pendants = config.pendants * PRICES.pendant;
     return { total: base + name + photo + mysteries + pendants, base, name, photo, mysteries, pendants, letters };
+  };
+
+  const describeConfig = (rawConfig) => {
+    const config = normalizeConfig(rawConfig);
+    return [
+      LABELS.line[config.line],
+      LABELS.assembly[config.assembly],
+      LABELS.metal[config.metal],
+      config.nameType !== 'nenhum' && config.personalizedName
+        ? `${LABELS.nameType[config.nameType]}: ${config.personalizedName}`
+        : '',
+      config.photo ? 'Medalha com foto pessoal' : '',
+      config.mysteries ? 'Placa dos Mistérios' : '',
+      config.pendants ? `${config.pendants} ${config.pendants === 1 ? 'pingente adicional' : 'pingentes adicionais'}` : ''
+    ].filter(Boolean).join(' · ');
   };
 
   const configurationKey = (productId, config) => {
@@ -403,11 +419,7 @@
 
       drawerItems.innerHTML = selectedEntries.map((item) => {
         const product = PRODUCTS[item.productId];
-        const config = item.config;
-        const configText = [LABELS.line[config.line], LABELS.assembly[config.assembly], LABELS.metal[config.metal],
-          config.nameType !== 'nenhum' && config.personalizedName ? `${LABELS.nameType[config.nameType]} · ${config.personalizedName}` : '',
-          config.photo ? 'Foto pessoal' : '', config.mysteries ? 'Placa dos Mistérios' : '',
-          config.pendants ? `${config.pendants} ${config.pendants === 1 ? 'pingente' : 'pingentes'}` : ''].filter(Boolean).join(' · ');
+        const configText = describeConfig(item.config);
         return `
           <article class="selection-item" data-drawer-product="${item.productId}">
             <img class="selection-item-image" src="${product.image}" width="78" height="78" loading="lazy" decoding="async" alt="${product.alt}">
@@ -456,6 +468,7 @@
     };
 
     const showLeadSummary = ({ clearStatus = true } = {}) => {
+      drawer?.classList.remove('is-submitted');
       if (leadSummary) leadSummary.hidden = false;
       if (leadContact) leadContact.hidden = true;
       if (leadForm) leadForm.hidden = false;
@@ -516,6 +529,40 @@
         config: normalizeConfig(item.config)
       }))
     });
+
+    const buildWhatsAppUrl = (customerName, submittedSelection) => {
+      const items = Object.values(submittedSelection)
+        .filter((item) => PRODUCTS[item.productId] && item.quantity > 0);
+      const total = items.reduce((sum, item) => {
+        return sum + calculatePrice(item.config).total * clampQuantity(item.quantity);
+      }, 0);
+      const lines = [
+        `Olá, Aline! Tudo bem? Meu nome é ${customerName}.`,
+        '',
+        'Enviei esta seleção pelo site e me interessei por:'
+      ];
+
+      items.forEach((item, index) => {
+        const product = PRODUCTS[item.productId];
+        const quantity = clampQuantity(item.quantity);
+        const itemTotal = calculatePrice(item.config).total * quantity;
+        lines.push(
+          '',
+          `${index + 1}. ${product.title}${quantity > 1 ? ` — ${quantity} unidades` : ''}`,
+          `Configuração: ${describeConfig(item.config)}`,
+          `Valor estimado: ${formatCurrency(itemTotal)}`
+        );
+      });
+
+      lines.push(
+        '',
+        `Total estimado: ${formatCurrency(total)}`,
+        '',
+        'Gostaria de continuar o atendimento por aqui.'
+      );
+
+      return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+    };
 
     const readConfigForm = () => {
       const data = configForm ? new FormData(configForm) : new FormData();
@@ -710,11 +757,13 @@
       setSelectionStatus('Enviando sua seleção com segurança…');
 
       try {
+        const leadPayload = buildLeadPayload();
+        const whatsappUrl = buildWhatsAppUrl(leadPayload.name, selection);
         const response = await fetch('api/criar-lead.php', {
           method: 'POST',
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify(buildLeadPayload())
+          body: JSON.stringify(leadPayload)
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok || !result.ok) {
@@ -728,10 +777,14 @@
         saveSelection(selection);
         renderSelection();
         leadForm.reset();
+        drawer?.classList.add('is-submitted');
+        if (leadSummary) leadSummary.hidden = true;
+        if (leadContact) leadContact.hidden = false;
         if (leadForm) leadForm.hidden = true;
         if (leadSuccess) leadSuccess.hidden = false;
-        setSelectionStatus(result.message || 'Seleção enviada com sucesso.', 'success');
+        setSelectionStatus();
         leadSuccess?.querySelector('strong')?.focus?.();
+        setTimeout(() => window.location.assign(whatsappUrl), reducedMotion ? 0 : 650);
       } catch (error) {
         setSelectionStatus(error instanceof Error ? error.message : 'Falha de conexão. Tente novamente.', 'error');
       } finally {

@@ -706,7 +706,9 @@
     .selection-status.is-error { color: var(--label); }
     .selection-status.is-success { color: var(--primary); }
     .lead-contact[hidden],
-    .lead-summary[hidden] { display: none !important; }
+    .lead-summary[hidden],
+    .lead-form[hidden],
+    .lead-success[hidden] { display: none !important; }
     .lead-contact { animation: lead-contact-in 420ms var(--ease-out-expo) both; }
     .lead-contact-intro { margin: 0 0 14px; color: var(--ink-muted); font-size: 11px; font-weight: 300; line-height: 1.55; }
     .lead-form { display: grid; gap: 11px; }
@@ -736,6 +738,26 @@
     .lead-success-icon { width: 42px; height: 42px; display: grid; place-items: center; margin: 0 auto 10px; border-radius: 50%; color: #fff; background: var(--primary); font-size: 18px; }
     .lead-success strong { display: block; font: 600 24px/1 "Cormorant Garamond", Georgia, serif; }
     .lead-success p { margin: 8px auto 0; max-width: 30em; color: var(--ink-muted); font-size: 11px; font-weight: 300; line-height: 1.55; }
+    .selection-drawer.is-submitted { grid-template-rows: auto minmax(0,1fr); }
+    .selection-drawer.is-submitted .selection-items { display: none; }
+    .selection-drawer.is-submitted .selection-drawer-footer {
+      min-height: 0;
+      display: grid;
+      place-items: center;
+      padding: clamp(34px, 8vh, 72px) 28px max(34px, calc(env(safe-area-inset-bottom) + 24px));
+      border-top: 0;
+      background: var(--white);
+    }
+    .selection-drawer.is-submitted .lead-contact { width: 100%; }
+    .selection-drawer.is-submitted .lead-success {
+      max-width: 340px;
+      margin-inline: auto;
+      animation: lead-contact-in 520ms var(--ease-out-expo) both;
+    }
+    .selection-drawer.is-submitted .lead-success-icon { width: 54px; height: 54px; margin-bottom: 16px; font-size: 22px; }
+    .selection-drawer.is-submitted .lead-success strong { font-size: clamp(30px, 7vw, 38px); }
+    .selection-drawer.is-submitted .lead-success p { margin-top: 12px; font-size: 13px; line-height: 1.65; }
+    .selection-drawer.is-submitted .selection-status { display: none; }
     @keyframes lead-contact-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
     /* Configurador: usa o mesmo vocabulário visual do painel de seleção. */
@@ -1159,8 +1181,8 @@
         </form>
         <div class="lead-success" data-lead-success hidden>
           <span class="lead-success-icon" aria-hidden="true">✓</span>
-          <strong>Seleção enviada.</strong>
-          <p>A Aline recebeu seus produtos de interesse e continuará o atendimento pelo WhatsApp informado.</p>
+          <strong>Seleção registrada.</strong>
+          <p>Tudo certo! Agora vamos abrir o WhatsApp com o resumo para você revisar e enviar à Aline.</p>
         </div>
       </div>
       <p class="selection-status" role="status" aria-live="polite" data-selection-status></p>

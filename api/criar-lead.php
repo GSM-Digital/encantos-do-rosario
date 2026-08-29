@@ -296,7 +296,9 @@ $phoneDisplay = strlen($phoneDigits) === 11
     ? sprintf('(%s) %s-%s', substr($phoneDigits, 0, 2), substr($phoneDigits, 2, 5), substr($phoneDigits, 7, 4))
     : $phoneDigits;
 $sourceUrl = clean_line($payload['sourceUrl'] ?? '', 300);
-$receivedAt = (new DateTimeImmutable('now', new DateTimeZone('America/Sao_Paulo')))->format('d/m/Y \à\s H:i');
+$receivedDateTime = new DateTimeImmutable('now', new DateTimeZone('America/Sao_Paulo'));
+$receivedDate = $receivedDateTime->format('d/m/Y');
+$receivedAt = $receivedDateTime->format('d/m/Y \à\s H:i');
 
 $description = "## Contato\n"
     . "- **Nome:** {$name}\n"
@@ -320,7 +322,7 @@ $description .= "\n---\n"
     . "**Valor total estimado:** " . money_brl($estimatedTotal) . "\n\n"
     . "_O valor final, a disponibilidade, a produção e a entrega devem ser confirmados pelo WhatsApp._";
 
-$cardName = crop_text('Site · ' . $name . ' · ' . $totalItems . ($totalItems === 1 ? ' item' : ' itens'), 160);
+$cardName = crop_text($receivedDate . ' · ' . $name . ' · ' . $totalItems . ($totalItems === 1 ? ' item' : ' itens'), 160);
 $cardData = [
     'idList' => $listId,
     'name' => $cardName,
