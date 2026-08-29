@@ -1,0 +1,18 @@
+---
+deployment:
+  tasks:
+    # Publicação de teste em https://thbarreto.com.br/encantos/
+    # As credenciais do Trello permanecem fora da raiz pública, em:
+    # /home2/thi75404/private/trello-config.php
+    - export DEPLOYPATH=/home2/thi75404/public_html/encantos/
+    - /bin/mkdir -p $DEPLOYPATH
+    - /bin/cp -R api $DEPLOYPATH
+    - /bin/cp -R assets $DEPLOYPATH
+    - /bin/cp index.html $DEPLOYPATH
+    - /bin/cp catalogo.html $DEPLOYPATH
+    - /bin/cp privacidade-e-termos.html $DEPLOYPATH
+    - /bin/cp robots.txt $DEPLOYPATH
+    - /bin/cp sitemap.xml $DEPLOYPATH
+    - /bin/cp site.webmanifest $DEPLOYPATH
+    - /bin/cp llm.txt $DEPLOYPATH
+    - /bin/cp llms.txt $DEPLOYPATH
