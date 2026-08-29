@@ -2295,7 +2295,8 @@
     - mídia anexada apenas quando a Hero se aproxima do viewport;
     - modo economia de dados e reduced-motion mantêm o poster estático;
     - listener passivo + um único requestAnimationFrame por frame;
-    - atualizações de currentTime ignoram deltas imperceptíveis para evitar seeks;
+    - seeks são coalescidos: durante a decodificação, apenas o destino mais recente
+      é preservado, evitando uma fila de frames atrasados perto do fim do vídeo;
     - erros de rede/decodificação restauram automaticamente o fallback.
   -->
   <script defer>
@@ -2521,6 +2522,8 @@
         let framePending = false;
         let mediaReady = false;
         let lastTarget = -1;
+        let desiredVideoTime = 0;
+        let videoSeekFrame = 0;
 
         const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -2574,15 +2577,34 @@
 
           if (!mediaReady || reducedMotion || !duration) return;
 
-          const target = clamp(progressDown * (duration - .04), 0, duration - .04);
-          if (Math.abs(target - lastTarget) < .025) return;
+          /*
+            Um alvo contínuo acompanha o scroll até o último frame. Enquanto um
+            seek está em curso, não acumulamos comandos obsoletos: `seeked`
+            agenda somente o alvo mais recente. Isso evita o engasgo progressivo
+            típico de H.264 quando a timeline se aproxima do fim.
+          */
+          const playableEnd = Math.max(0, duration - .001);
+          desiredVideoTime = clamp(progressDown * playableEnd, 0, playableEnd);
+          if (Math.abs(desiredVideoTime - lastTarget) < .004) return;
+          lastTarget = desiredVideoTime;
+          requestVideoSeek();
+        };
+
+        const flushVideoSeek = () => {
+          videoSeekFrame = 0;
+          if (!mediaReady || reducedMotion || !duration || video.seeking) return;
+          if (Math.abs(video.currentTime - desiredVideoTime) < .004) return;
 
           try {
-            video.currentTime = target;
-            lastTarget = target;
+            video.currentTime = desiredVideoTime;
           } catch (_) {
             /* Safari pode rejeitar um seek antes de haver dados suficientes. */
           }
+        };
+
+        const requestVideoSeek = () => {
+          if (videoSeekFrame || video.seeking) return;
+          videoSeekFrame = requestAnimationFrame(flushVideoSeek);
         };
 
         const requestUpdate = () => {
@@ -2622,6 +2644,9 @@
           root.dataset.videoState = 'ready';
           requestUpdate();
         }, { once: true });
+
+        /* Entrega o alvo mais novo assim que o frame anterior termina de decodificar. */
+        video.addEventListener('seeked', requestVideoSeek);
 
         video.addEventListener('error', useFallback, { once: true });
 
@@ -2931,9 +2956,9 @@
           <video
             class="hero-video"
             data-scrub-video
-            data-src="assets/video_fundo.mp4"
+            data-src="assets/video_fundo.mp4?v=20260829-scrub2"
             poster="assets/video-fallback.jpg"
-            preload="metadata"
+            preload="auto"
             muted
             playsinline
             disablepictureinpicture
