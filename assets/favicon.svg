@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Encantos do Rosário">
+  <rect width="64" height="64" rx="18" fill="#FBF6EC"/>
+  <circle cx="28" cy="24" r="14" fill="none" stroke="#EAC7BA" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 6.2"/>
+  <circle cx="28" cy="24" r="8" fill="#DCE5E7" stroke="#61838D" stroke-width="2.5"/>
+  <path d="M28 38v8m-6 4h12m-6-7v14" fill="none" stroke="#D3A870" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

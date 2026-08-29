@@ -1,0 +1,23 @@
+{
+  "name": "Encantos do Rosário",
+  "short_name": "Encantos",
+  "description": "Terços personalizados e artigos religiosos artesanais.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbf6ec",
+  "theme_color": "#fbf6ec",
+  "icons": [
+    {
+      "src": "assets/favicon-encantos-do-rosario.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,1251 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Catálogo de rosários e artigos religiosos artesanais da Encantos do Rosário.">
+  <link rel="icon" href="assets/favicon-encantos-do-rosario.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="ms-clarity-project-id" content="">
+  <title>Catálogo — Encantos do Rosário</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/cookie-consent.css">
+
+  <style>
+    :root {
+      --brand-serene: #61838d;
+      --brand-blush: #eac7ba;
+      --brand-cream: #fbf6ec;
+      --brand-charcoal: #383531;
+      --serene-50: #eff3f4;
+      --serene-100: #dce5e7;
+      --serene-600: #4e6e78;
+      --serene-700: #3d5a63;
+      --blush-50: #fbf0ea;
+      --blush-200: #f2dece;
+      --blush-700: #8a5140;
+      --cream-50: #fff;
+      --cream-300: #f5ede0;
+      --cream-500: #e2d5cb;
+      --charcoal-500: #8a8077;
+      --charcoal-600: #6b6560;
+      --primary: var(--brand-serene);
+      --primary-hover: var(--serene-600);
+      --primary-active: var(--serene-700);
+      --accent: var(--brand-blush);
+      --label: var(--blush-700);
+      --ink: var(--brand-charcoal);
+      --ink-muted: var(--charcoal-600);
+      --white: var(--cream-50);
+      --ivory: var(--brand-cream);
+      --pearl: var(--cream-300);
+      --border: var(--cream-500);
+      --ease-out-expo: cubic-bezier(.16, 1, .3, 1);
+      --ease-soft: cubic-bezier(.33, 1, .68, 1);
+      --dur-hover: 450ms;
+      --dur-micro: 220ms;
+      --shadow-soft: 0 24px 60px rgba(97, 131, 141, .10);
+      --shadow-lift: 0 30px 80px -20px rgba(56, 53, 49, .18);
+      --radius-lg: 24px;
+      --radius-xl: 32px;
+      --radius-pill: 999px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      background: var(--white);
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    html[data-smooth-scroll="ready"] { scroll-behavior: auto; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      overflow-x: clip;
+      background: var(--white);
+      color: var(--ink);
+      font-family: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    html.is-panel-scroll-locked,
+    html.is-panel-scroll-locked body { overscroll-behavior: none; }
+    body.is-drawer-open,
+    body.is-config-open { overflow: hidden; touch-action: none; }
+    a { color: inherit; text-decoration: none; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; }
+    address { font-style: normal; }
+    img { max-width: 100%; }
+
+    :focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 4px;
+      border-radius: 6px;
+    }
+
+    ::selection { color: #fff; background: var(--primary); }
+
+    .skip-link {
+      position: fixed;
+      z-index: 150;
+      top: 10px;
+      left: 12px;
+      padding: 11px 16px;
+      border-radius: var(--radius-pill);
+      color: #fff;
+      background: var(--primary-active);
+      font-size: 13px;
+      transform: translate3d(0, -160%, 0);
+      transition: transform var(--dur-micro) var(--ease-out-expo);
+    }
+
+    .skip-link:focus { transform: none; }
+
+    /* Header copiado da Home; somente os destinos foram ajustados. */
+    .site-header {
+      position: fixed;
+      z-index: 80;
+      top: 0;
+      right: 0;
+      left: 0;
+      padding-top: env(safe-area-inset-top);
+      border-bottom: 1px solid rgba(97, 131, 141, .10);
+      background: rgba(255, 255, 255, .82);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      backdrop-filter: blur(18px) saturate(140%);
+      transform: translate3d(0, 0, 0);
+      transition:
+        transform 620ms var(--ease-out-expo),
+        background-color 360ms ease,
+        border-color 360ms ease,
+        box-shadow 480ms var(--ease-out-expo);
+    }
+
+    .site-header.is-scrolled {
+      background: rgba(255, 255, 255, .91);
+      border-bottom-color: rgba(226, 213, 203, .72);
+      box-shadow: 0 16px 46px -34px rgba(56, 53, 49, .48);
+    }
+
+    .site-header.is-hidden { transform: translate3d(0, calc(-100% - 12px), 0); }
+    .site-header:focus-within { transform: none; }
+
+    .header-shell {
+      position: relative;
+      width: min(100%, 1536px);
+      min-height: 68px;
+      margin: 0 auto;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .header-brand {
+      display: inline-flex;
+      min-width: 0;
+      align-items: center;
+      color: var(--ink);
+    }
+
+    .header-brand-name {
+      overflow: hidden;
+      color: var(--ink);
+      font: 600 clamp(18px, 5.4vw, 22px)/1 "Cormorant Garamond", Georgia, serif;
+      letter-spacing: -.025em;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .header-menu-toggle {
+      width: 46px;
+      height: 46px;
+      flex: 0 0 46px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      color: var(--ink);
+      background: rgba(255,255,255,.72);
+      cursor: pointer;
+      transition: border-color var(--dur-micro) ease, background var(--dur-micro) ease;
+    }
+
+    .header-menu-toggle:hover,
+    .header-menu-toggle:focus-visible { border-color: var(--primary); background: var(--serene-50); }
+
+    .header-menu-icon,
+    .header-menu-icon::before,
+    .header-menu-icon::after {
+      width: 18px;
+      height: 1.5px;
+      display: block;
+      border-radius: 2px;
+      background: currentColor;
+      transition: transform 440ms var(--ease-out-expo), opacity 180ms ease;
+    }
+
+    .header-menu-icon { position: relative; }
+    .header-menu-icon::before,
+    .header-menu-icon::after { content: ""; position: absolute; left: 0; }
+    .header-menu-icon::before { transform: translateY(-6px); }
+    .header-menu-icon::after { transform: translateY(6px); }
+    .site-header.is-menu-open .header-menu-icon { background: transparent; }
+    .site-header.is-menu-open .header-menu-icon::before { transform: rotate(45deg); }
+    .site-header.is-menu-open .header-menu-icon::after { transform: rotate(-45deg); }
+
+    .header-nav {
+      position: absolute;
+      top: calc(100% + 9px);
+      right: 12px;
+      left: 12px;
+      display: grid;
+      gap: 4px;
+      padding: 10px;
+      border: 1px solid rgba(226, 213, 203, .90);
+      border-radius: 18px;
+      background: rgba(255,255,255,.96);
+      box-shadow: var(--shadow-lift);
+      -webkit-backdrop-filter: blur(20px) saturate(145%);
+      backdrop-filter: blur(20px) saturate(145%);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate3d(0, -10px, 0) scale(.985);
+      transform-origin: top;
+      transition: opacity 240ms ease, visibility 240ms ease, transform 460ms var(--ease-out-expo);
+    }
+
+    .site-header.is-menu-open .header-nav {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: none;
+    }
+
+    .header-nav-link {
+      position: relative;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      border-radius: 12px;
+      color: var(--ink-muted);
+      font: 500 10px/1 "JetBrains Mono", monospace;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      transition: color var(--dur-micro) ease, background var(--dur-micro) ease;
+    }
+
+    .header-nav-link:hover,
+    .header-nav-link:focus-visible,
+    .header-nav-link.is-active { color: var(--ink); background: var(--serene-50); }
+    .header-nav-link.is-active { color: var(--primary-active); }
+
+    .header-catalog-link {
+      justify-content: center;
+      margin-top: 4px;
+      color: #fff;
+      background: var(--primary);
+      font-weight: 700;
+    }
+
+    .header-catalog-link:hover,
+    .header-catalog-link:focus-visible { color: #fff; background: var(--primary-hover); }
+
+    @media (min-width: 900px) {
+      .header-shell { min-height: 74px; padding-inline: clamp(24px, 4vw, 58px); }
+      .header-brand-name { font-size: clamp(20px, 1.7vw, 24px); }
+      .header-menu-toggle { display: none; }
+      .header-nav {
+        position: static;
+        display: flex;
+        align-items: center;
+        gap: clamp(18px, 2.15vw, 32px);
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: none;
+      }
+      .header-nav-link { min-height: 40px; padding: 0; border-radius: 0; background: transparent; }
+      .header-nav-link::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        bottom: 5px;
+        left: 0;
+        height: 1px;
+        background: var(--primary);
+        transform: scaleX(0);
+        transform-origin: right;
+        transition: transform var(--dur-hover) var(--ease-out-expo);
+      }
+      .header-nav-link:hover,
+      .header-nav-link:focus-visible,
+      .header-nav-link.is-active { background: transparent; }
+      .header-nav-link:hover::after,
+      .header-nav-link:focus-visible::after,
+      .header-nav-link.is-active::after { transform: scaleX(1); transform-origin: left; }
+      .header-catalog-link {
+        min-height: 42px;
+        margin: 0;
+        padding: 0 20px;
+        border-radius: var(--radius-pill);
+        color: #fff;
+        background: var(--primary);
+        box-shadow: 0 12px 28px -18px rgba(97,131,141,.72);
+      }
+      .header-catalog-link:hover,
+      .header-catalog-link:focus-visible { color: #fff; background: var(--primary-hover); }
+      .header-catalog-link::after { display: none; }
+    }
+
+    /* Abertura compacta. */
+    .catalog-hero {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(138px, 18vw, 194px) 18px clamp(64px, 9vw, 96px);
+      border-bottom: 1px solid var(--border);
+      background:
+        radial-gradient(circle at 84% 18%, rgba(234,199,186,.22), transparent 25%),
+        linear-gradient(145deg, #fff 0%, #fdfaf4 64%, var(--ivory) 100%);
+    }
+
+    .catalog-hero::after {
+      content: "CATÁLOGO";
+      position: absolute;
+      right: -.03em;
+      bottom: -.14em;
+      color: transparent;
+      font: 500 clamp(104px, 25vw, 360px)/.72 "Cormorant Garamond", Georgia, serif;
+      letter-spacing: -.06em;
+      white-space: nowrap;
+      -webkit-text-stroke: 1px rgba(97,131,141,.10);
+      pointer-events: none;
+    }
+
+    .catalog-hero-inner {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 1540px);
+      margin-inline: auto;
+    }
+
+    .catalog-kicker,
+    .products-kicker,
+    .faq-kicker {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin: 0 0 22px;
+      color: var(--label);
+      font: 500 9px/1 "JetBrains Mono", ui-monospace, monospace;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    .catalog-kicker::before,
+    .products-kicker::before,
+    .faq-kicker::before { content: ""; width: 30px; height: 1px; background: currentColor; }
+
+    .catalog-title {
+      margin: 0;
+      color: var(--ink);
+      font: 500 clamp(76px, 20vw, 154px)/.76 "Cormorant Garamond", Georgia, serif;
+      letter-spacing: -.06em;
+    }
+
+    .catalog-lead {
+      max-width: 42em;
+      margin: 24px 0 0;
+      color: var(--ink-muted);
+      font-size: clamp(14px, 3.8vw, 17px);
+      font-weight: 300;
+      line-height: 1.7;
+    }
+
+    /* Movimento reutilizado da Home. */
+    @keyframes revealUp {
+      from { opacity: 0; transform: translate3d(0, 24px, 0); filter: blur(8px); }
+      to { opacity: 1; transform: none; filter: blur(0); }
+    }
+
+    .catalog-hero .motion-reveal { animation: revealUp 900ms var(--ease-out-expo) both; }
+    .section-motion[data-motion-ready] .motion-reveal {
+      opacity: 0;
+      transform: translate3d(0, 32px, 0);
+      filter: blur(8px);
+      transition: opacity 1100ms var(--ease-out-expo), transform 1100ms var(--ease-out-expo), filter 1100ms var(--ease-out-expo);
+      transition-delay: var(--motion-delay, 0ms);
+    }
+    .section-motion[data-motion-ready] .motion-reveal.is-visible { opacity: 1; transform: none; filter: none; }
+    .motion-delay-1 { --motion-delay: 90ms; animation-delay: 90ms !important; }
+    .motion-delay-2 { --motion-delay: 180ms; animation-delay: 180ms !important; }
+    .motion-delay-3 { --motion-delay: 270ms; animation-delay: 270ms !important; }
+
+    .scroll-outline-fill { --outline-clip: 100%; position: relative; }
+    .scroll-outline-fill::before {
+      content: attr(data-text);
+      position: absolute;
+      top: 0;
+      left: -.35em;
+      padding-right: .5em;
+      padding-left: .35em;
+      color: var(--outline-fill-color, var(--primary));
+      white-space: nowrap;
+      -webkit-text-stroke: 0;
+      pointer-events: none;
+      clip-path: inset(-.4em var(--outline-clip) -.5em 0);
+      transition: clip-path 90ms linear;
+    }
+    @media (hover: hover) {
+      .scroll-outline-fill:hover::before { clip-path: inset(-.4em -.5em -.5em 0); transition: clip-path 900ms var(--ease-out-expo); }
+    }
+
+    /* Catálogo: grade e filtros copiados da seção Produtos. */
+    .products-section {
+      position: relative;
+      overflow: clip;
+      padding: clamp(76px, 12vw, 112px) 18px clamp(100px, 15vw, 154px);
+      background: var(--white);
+      color: var(--ink);
+    }
+
+    .products-layout { width: min(100%, 1540px); margin-inline: auto; }
+    .products-heading { width: min(100%, 920px); margin: 0 auto clamp(38px, 6vw, 62px); text-align: center; }
+    .products-kicker { justify-content: center; }
+    .products-title {
+      margin: 0;
+      color: var(--ink);
+      font: 500 clamp(48px, 11vw, 76px)/.92 "Cormorant Garamond", Georgia, serif;
+      letter-spacing: -.05em;
+      text-wrap: balance;
+    }
+    .products-subtitle {
+      max-width: 42em;
+      margin: 22px auto 0;
+      color: var(--ink-muted);
+      font-size: clamp(14px, 3.6vw, 16px);
+      font-weight: 300;
+      line-height: 1.72;
+    }
+
+    .products-filter-shell { min-width: 0; margin: 0 0 clamp(30px, 5vw, 44px); }
+    .products-filter {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      padding: 3px 3px 12px;
+      overflow-x: auto;
+      overscroll-behavior-inline: contain;
+      scroll-snap-type: inline proximity;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .products-filter::-webkit-scrollbar { display: none; }
+    .products-filter-button {
+      flex: 0 0 auto;
+      min-height: 48px;
+      padding: 0 clamp(18px, 5vw, 24px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      background: var(--white);
+      color: var(--ink-muted);
+      font: 500 13px/1 "DM Sans", system-ui, sans-serif;
+      white-space: nowrap;
+      cursor: pointer;
+      scroll-snap-align: start;
+      transition: color var(--dur-micro) ease, background var(--dur-micro) ease, border-color var(--dur-micro) ease, transform var(--dur-hover) var(--ease-out-expo), box-shadow var(--dur-hover) var(--ease-out-expo);
+    }
+    .products-filter-button:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-2px); }
+    .products-filter-button[data-category="todos"][aria-pressed="false"] { background: var(--serene-100); }
+    .products-filter-button[aria-pressed="true"] { border-color: var(--primary); background: var(--primary); color: var(--white); box-shadow: var(--shadow-soft); }
+    .products-filter-button[aria-pressed="true"]:hover { background: var(--primary-hover); color: var(--white); }
+
+    .products-grid { display: grid; grid-template-columns: 1fr; gap: 22px; }
+    .product-card {
+      min-width: 0;
+      scroll-margin-top: 104px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--white);
+      transition: transform var(--dur-hover) var(--ease-out-expo), border-color var(--dur-micro) ease, box-shadow var(--dur-hover) var(--ease-out-expo);
+    }
+    .product-card:hover { transform: translateY(-6px); border-color: rgba(97,131,141,.28); box-shadow: var(--shadow-soft); }
+    .section-motion[data-motion-ready] .product-card.motion-reveal.is-visible:hover { transform: translateY(-6px); }
+    .product-card[hidden] { display: none; }
+    .product-card.is-url-highlighted { animation: productHighlight 1800ms var(--ease-out-expo) both; }
+    @keyframes productHighlight {
+      0%, 100% { border-color: var(--border); box-shadow: none; }
+      30%, 72% { border-color: var(--primary); box-shadow: 0 24px 60px rgba(97,131,141,.20); }
+    }
+
+    .product-card-media { position: relative; aspect-ratio: 1; margin: 0; overflow: hidden; background: var(--pearl); }
+    .product-card-media img { width: 100%; height: 100%; display: block; object-fit: cover; transform: scale(1.002); transition: transform 900ms var(--ease-soft); }
+    .product-card:hover .product-card-media img { transform: scale(1.055); }
+    .product-card-body { flex: 1; padding: clamp(20px, 5vw, 26px); display: flex; flex-direction: column; align-items: flex-start; }
+    .product-card-category { margin: 0 0 12px; color: var(--label); font: 500 9px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase; }
+    .product-card-title { margin: 0; color: var(--ink); font: 600 clamp(24px, 6.5vw, 29px)/1.02 "Cormorant Garamond", Georgia, serif; letter-spacing: -.025em; text-wrap: balance; }
+    .product-card-description { margin: 14px 0 24px; color: var(--ink-muted); font-size: 14px; font-weight: 300; line-height: 1.62; text-wrap: pretty; }
+    .product-card-price { margin: -10px 0 18px; color: var(--ink); font-size: 12px; font-weight: 400; }
+    .product-card-price strong { color: var(--primary); font: 600 20px/1 "Cormorant Garamond", Georgia, serif; }
+
+    .selection-control {
+      width: 100%;
+      margin-top: auto;
+      display: grid;
+      gap: 10px;
+      color: var(--ink);
+      background: transparent;
+    }
+    .selection-add,
+    .quantity-button {
+      width: 100%;
+      min-height: 46px;
+      padding: 0 14px;
+      border: 1px solid var(--primary);
+      border-radius: var(--radius-pill);
+      color: var(--primary);
+      background: transparent;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+      transition: color var(--dur-micro) ease, background var(--dur-micro) ease, transform var(--dur-hover) var(--ease-out-expo), box-shadow var(--dur-hover) var(--ease-out-expo);
+    }
+    .selection-add:hover { color: #fff; background: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow-soft); }
+    .selection-add--another { color: var(--ink-muted); border-color: var(--border); }
+    .selection-add--another:hover { border-color: var(--primary); }
+    .product-selection-state {
+      min-height: 54px;
+      display: grid;
+      grid-template-columns: 30px minmax(0,1fr) auto;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--serene-50);
+    }
+    .product-selection-check {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      background: var(--primary);
+      font-size: 15px;
+      line-height: 1;
+    }
+    .product-selection-copy { min-width: 0; }
+    .product-selection-copy strong { display: block; color: var(--ink); font-size: 12px; font-weight: 600; }
+    .product-selection-copy span { display: block; margin-top: 2px; color: var(--ink-muted); font-size: 10px; font-weight: 300; }
+    .product-selection-view {
+      min-height: 34px;
+      padding: 0 4px;
+      border: 0;
+      color: var(--primary);
+      background: transparent;
+      font-size: 10px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    .product-selection-view:hover { color: var(--primary-hover); }
+    .quantity-control { display: grid; grid-template-columns: 48px minmax(44px, 1fr) 48px; align-items: center; }
+    .quantity-button { display: grid; place-items: center; padding: 0; font-size: 20px; line-height: 1; transition: color var(--dur-micro) ease, background var(--dur-micro) ease; }
+    .quantity-button:hover { color: #fff; background: var(--primary); }
+    .quantity-value { text-align: center; color: var(--ink); font: 500 12px/1 "JetBrains Mono", monospace; }
+
+    .products-empty {
+      grid-column: 1 / -1;
+      min-height: 260px;
+      display: grid;
+      place-items: center;
+      padding: 42px 22px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--ivory);
+      text-align: center;
+    }
+    .products-empty[hidden] { display: none; }
+    .products-empty strong { display: block; margin-bottom: 8px; font: 600 30px/1 "Cormorant Garamond", Georgia, serif; }
+    .products-empty span { color: var(--ink-muted); font-size: 14px; font-weight: 300; }
+
+    @media (min-width: 560px) { .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 900px) {
+      .products-filter { justify-content: center; flex-wrap: wrap; overflow: visible; padding: 3px; }
+      .products-filter-button { padding-inline: 22px; }
+    }
+    @media (min-width: 1160px) {
+      .products-section { padding: clamp(100px, 8vw, 138px) clamp(34px, 4.5vw, 74px) clamp(130px, 12vw, 190px); }
+      .products-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 1.35vw, 24px); }
+      .product-card-body { padding: clamp(18px, 1.6vw, 26px); }
+      .product-card-title { font-size: clamp(22px, 1.7vw, 28px); }
+      .product-card-description { font-size: clamp(12px, .9vw, 14px); }
+    }
+
+    /* Botão persistente e painel Minha seleção. */
+    .selection-fab {
+      position: fixed;
+      z-index: 44;
+      left: max(18px, env(safe-area-inset-left));
+      bottom: max(18px, env(safe-area-inset-bottom));
+      min-height: 52px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 19px;
+      border: 1px solid rgba(255,255,255,.44);
+      border-radius: var(--radius-pill);
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 18px 42px -12px rgba(56,53,49,.38), inset 0 1px 0 rgba(255,255,255,.24);
+      cursor: pointer;
+      transition: background var(--dur-micro) ease, transform var(--dur-hover) var(--ease-out-expo), box-shadow var(--dur-hover) var(--ease-out-expo);
+    }
+    .selection-fab:hover { background: var(--primary-hover); transform: translateY(-4px); }
+    .selection-fab-count { min-width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; color: var(--primary); background: #fff; font: 500 9px/1 "JetBrains Mono", monospace; }
+
+    .selection-overlay {
+      position: fixed;
+      z-index: 125;
+      inset: 0;
+      border: 0;
+      padding: 0;
+      background: rgba(56,53,49,.44);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      cursor: default;
+      transition: opacity 320ms ease, visibility 320ms ease;
+    }
+    .selection-overlay.is-visible { opacity: 1; visibility: visible; pointer-events: auto; }
+
+    .selection-drawer {
+      position: fixed;
+      z-index: 130;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(100%, 470px);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      color: var(--ink);
+      background: var(--white);
+      box-shadow: -28px 0 90px -38px rgba(56,53,49,.44);
+      visibility: hidden;
+      transform: translate3d(102%, 0, 0);
+      transition: transform 620ms var(--ease-out-expo), visibility 620ms ease;
+    }
+    .selection-drawer.is-open { visibility: visible; transform: none; }
+    .selection-drawer-header { padding: 24px 22px 20px; display: flex; align-items: center; justify-content: space-between; gap: 18px; border-bottom: 1px solid var(--border); }
+    .selection-drawer-kicker { margin: 0 0 7px; color: var(--label); font: 500 9px/1 "JetBrains Mono", monospace; letter-spacing: .16em; text-transform: uppercase; }
+    .selection-drawer-title { margin: 0; font: 600 36px/.95 "Cormorant Garamond", Georgia, serif; letter-spacing: -.035em; }
+    .selection-close { width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; padding: 0; border: 1px solid var(--border); border-radius: 50%; color: var(--ink); background: #fff; cursor: pointer; font-size: 22px; transition: color var(--dur-micro) ease, border-color var(--dur-micro) ease, transform var(--dur-hover) var(--ease-out-expo); }
+    .selection-close:hover { color: var(--primary); border-color: var(--primary); transform: rotate(90deg); }
+    .selection-items { min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: 18px 22px; }
+    .selection-empty { min-height: 100%; display: grid; align-content: center; justify-items: center; padding: 36px 18px; text-align: center; }
+    .selection-empty strong { font: 600 30px/1 "Cormorant Garamond", Georgia, serif; }
+    .selection-empty p { max-width: 26em; margin: 10px 0 0; color: var(--ink-muted); font-size: 13px; font-weight: 300; }
+    .selection-item { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 14px; padding: 15px 0; border-bottom: 1px solid var(--border); }
+    .selection-item:first-child { padding-top: 0; }
+    .selection-item-image { width: 78px; aspect-ratio: 1; display: block; object-fit: cover; border-radius: 14px; background: var(--pearl); }
+    .selection-item-title { margin: 1px 0 10px; font: 600 20px/1.02 "Cormorant Garamond", Georgia, serif; }
+    .selection-item-config { margin: -4px 0 9px; color: var(--ink-muted); font-size: 11px; font-weight: 300; line-height: 1.5; }
+    .selection-item-price { margin: 0 0 10px; color: var(--primary); font: 600 16px/1 "Cormorant Garamond", Georgia, serif; }
+    .selection-item-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+    .selection-item-quantity { display: grid; grid-template-columns: 34px 34px 34px; align-items: center; border: 1px solid var(--border); border-radius: var(--radius-pill); overflow: hidden; }
+    .selection-item-quantity button { width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border: 0; color: var(--primary); background: transparent; cursor: pointer; }
+    .selection-item-quantity button:hover { color: #fff; background: var(--primary); }
+    .selection-item-quantity span { text-align: center; font: 500 10px/1 "JetBrains Mono", monospace; }
+    .selection-edit,
+    .selection-remove { padding: 4px 0; border: 0; background: transparent; cursor: pointer; font-size: 11px; text-decoration: underline; text-underline-offset: 3px; }
+    .selection-edit { color: var(--primary); }
+    .selection-edit:hover { color: var(--primary-hover); }
+    .selection-remove { color: var(--label); }
+    .selection-remove:hover { color: var(--ink); }
+    .selection-drawer-footer { padding: 18px 22px max(20px, calc(env(safe-area-inset-bottom) + 14px)); border-top: 1px solid var(--border); background: var(--ivory); }
+    .selection-summary { margin: 0 0 12px; display: flex; justify-content: space-between; color: var(--ink-muted); font-size: 12px; }
+    .selection-summary-value { margin-top: -4px; color: var(--ink); }
+    .selection-continue { width: 100%; min-height: 50px; border: 0; border-radius: var(--radius-pill); color: #fff; background: var(--primary); cursor: pointer; font-size: 12px; font-weight: 500; transition: background var(--dur-micro) ease, transform var(--dur-hover) var(--ease-out-expo); }
+    .selection-continue:hover:not(:disabled) { background: var(--primary-hover); transform: translateY(-2px); }
+    .selection-continue:disabled { color: var(--ink-muted); background: var(--serene-100); cursor: not-allowed; }
+    .selection-status { min-height: 1.4em; margin: 8px 0 0; color: var(--ink-muted); font-size: 11px; text-align: center; }
+    .selection-status.is-error { color: var(--label); }
+    .selection-status.is-success { color: var(--primary); }
+    .lead-contact[hidden],
+    .lead-summary[hidden] { display: none !important; }
+    .lead-contact { animation: lead-contact-in 420ms var(--ease-out-expo) both; }
+    .lead-contact-intro { margin: 0 0 14px; color: var(--ink-muted); font-size: 11px; font-weight: 300; line-height: 1.55; }
+    .lead-form { display: grid; gap: 11px; }
+    .lead-field { display: grid; gap: 6px; }
+    .lead-label { color: var(--ink); font: 500 9px/1 "JetBrains Mono", monospace; letter-spacing: .12em; text-transform: uppercase; }
+    .lead-input {
+      width: 100%; min-height: 44px; padding: 10px 13px; border: 1px solid var(--border); border-radius: 14px;
+      color: var(--ink); background: var(--white); font: 300 13px/1.3 "DM Sans", sans-serif; outline: 0;
+      transition: border-color var(--dur-micro) ease, box-shadow var(--dur-micro) ease, background var(--dur-micro) ease;
+    }
+    .lead-input::placeholder { color: var(--ink-muted); opacity: .72; }
+    .lead-input:hover { border-color: var(--serene-300); }
+    .lead-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--serene-100); }
+    .lead-consent { display: grid; grid-template-columns: 17px minmax(0,1fr); gap: 9px; align-items: start; color: var(--ink-muted); font-size: 10px; line-height: 1.45; cursor: pointer; }
+    .lead-consent input { width: 16px; height: 16px; margin: 0; accent-color: var(--primary); }
+    .lead-consent a { color: var(--primary); text-underline-offset: 3px; }
+    .lead-form-actions { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 8px; margin-top: 2px; }
+    .lead-back,
+    .lead-submit { min-height: 46px; border-radius: var(--radius-pill); cursor: pointer; font-size: 11px; transition: transform var(--dur-hover) var(--ease-out-expo), background var(--dur-micro) ease, border-color var(--dur-micro) ease; }
+    .lead-back { padding-inline: 16px; border: 1px solid var(--border); color: var(--ink-muted); background: transparent; }
+    .lead-back:hover { color: var(--primary); border-color: var(--primary); }
+    .lead-submit { padding-inline: 18px; border: 0; color: #fff; background: var(--primary); font-weight: 500; }
+    .lead-submit:hover:not(:disabled) { background: var(--primary-hover); transform: translateY(-2px); }
+    .lead-submit:disabled { opacity: .64; cursor: wait; }
+    .lead-honeypot { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important; }
+    .lead-success { padding: 4px 0 2px; text-align: center; }
+    .lead-success-icon { width: 42px; height: 42px; display: grid; place-items: center; margin: 0 auto 10px; border-radius: 50%; color: #fff; background: var(--primary); font-size: 18px; }
+    .lead-success strong { display: block; font: 600 24px/1 "Cormorant Garamond", Georgia, serif; }
+    .lead-success p { margin: 8px auto 0; max-width: 30em; color: var(--ink-muted); font-size: 11px; font-weight: 300; line-height: 1.55; }
+    @keyframes lead-contact-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    /* Configurador: usa o mesmo vocabulário visual do painel de seleção. */
+    .config-overlay { z-index: 135; }
+    .config-drawer {
+      position: fixed;
+      z-index: 140;
+      inset: 0 0 0 auto;
+      width: min(100%, 560px);
+      display: grid;
+      grid-template-rows: auto minmax(0,1fr) auto;
+      color: var(--ink);
+      background: var(--white);
+      box-shadow: -28px 0 90px -38px rgba(56,53,49,.44);
+      visibility: hidden;
+      transform: translate3d(102%,0,0);
+      transition: transform 620ms var(--ease-out-expo), visibility 620ms ease;
+    }
+    .config-drawer.is-open { visibility: visible; transform: none; }
+    .config-body { min-height: 0; padding: 20px 22px 30px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+    .config-product { display: grid; grid-template-columns: 76px minmax(0,1fr); gap: 14px; align-items: center; margin-bottom: 26px; }
+    .config-product img { width: 76px; aspect-ratio: 1; object-fit: cover; border-radius: 14px; background: var(--pearl); }
+    .config-product-label { margin: 0 0 6px; color: var(--label); font: 500 9px/1 "JetBrains Mono", monospace; letter-spacing: .14em; text-transform: uppercase; }
+    .config-product-title { margin: 0; font: 600 24px/1 "Cormorant Garamond", Georgia, serif; }
+    .config-form { display: grid; gap: 25px; }
+    .config-fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+    .config-legend { width: 100%; margin: 0 0 12px; color: var(--ink); font: 600 19px/1.1 "Cormorant Garamond", Georgia, serif; }
+    .config-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+    .config-options--three { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    .config-choice { position: relative; min-width: 0; }
+    .config-choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .config-choice > span {
+      min-height: 64px;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 5px;
+      padding: 10px 8px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      color: var(--ink-muted);
+      background: var(--white);
+      font-size: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: color var(--dur-micro) ease, border-color var(--dur-micro) ease, background var(--dur-micro) ease, transform var(--dur-hover) var(--ease-out-expo);
+    }
+    .config-choice-name { color: inherit; font-size: 12px; font-weight: 500; }
+    .config-choice-price { color: var(--label); font: 500 9px/1 "JetBrains Mono", monospace; letter-spacing: .035em; text-transform: uppercase; }
+    .config-choice-price--included { color: var(--ink-muted); }
+    .config-choice input:checked + span { border-color: var(--primary); color: var(--primary); background: var(--serene-50); }
+    .config-choice input:checked + span .config-choice-price { color: var(--primary); }
+    .config-choice input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 3px; }
+    .config-choice:hover > span { transform: translateY(-2px); border-color: var(--primary); }
+    .config-extras { display: grid; gap: 9px; }
+    .config-check { position: relative; display: grid; grid-template-columns: 20px minmax(0,1fr) auto; align-items: center; gap: 10px; min-height: 48px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 14px; cursor: pointer; }
+    .config-check input { width: 17px; height: 17px; accent-color: var(--primary); }
+    .config-check span { color: var(--ink-muted); font-size: 12px; }
+    .config-check strong { color: var(--label); font: 500 10px/1 "JetBrains Mono", monospace; white-space: nowrap; }
+    .config-name-wrap { display: grid; gap: 8px; margin-top: 12px; }
+    .config-name-wrap[hidden] { display: none; }
+    .config-label { color: var(--ink-muted); font-size: 12px; }
+    .config-input { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--border); border-radius: 14px; color: var(--ink); background: var(--white); font: 400 14px/1 "DM Sans", sans-serif; text-transform: uppercase; }
+    .config-input:focus { outline: 2px solid var(--primary); outline-offset: 2px; border-color: var(--primary); }
+    .config-input-meta { display: flex; justify-content: space-between; gap: 12px; color: var(--ink-muted); font-size: 10px; }
+    .config-stepper { display: inline-grid; grid-template-columns: 42px 46px 42px; align-items: center; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-pill); }
+    .config-stepper button { width: 42px; height: 42px; border: 0; color: var(--primary); background: transparent; font-size: 18px; cursor: pointer; }
+    .config-stepper button:hover { color: #fff; background: var(--primary); }
+    .config-stepper output { text-align: center; font: 500 11px/1 "JetBrains Mono", monospace; }
+    .config-estimate { padding: 18px 22px max(20px,calc(env(safe-area-inset-bottom) + 14px)); border-top: 1px solid var(--border); background: var(--ivory); }
+    .config-price-lines { display: grid; gap: 7px; margin-bottom: 14px; }
+    .config-price-line { display: flex; justify-content: space-between; gap: 18px; color: var(--ink-muted); font-size: 11px; }
+    .config-total { display: flex; justify-content: space-between; align-items: end; gap: 20px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .config-total span { color: var(--ink-muted); font-size: 11px; }
+    .config-total strong { color: var(--primary); font: 600 30px/.9 "Cormorant Garamond", Georgia, serif; }
+    .config-disclaimer { margin: 11px 0 14px; color: var(--ink-muted); font-size: 10px; line-height: 1.45; }
+    .config-submit { width: 100%; min-height: 50px; border: 0; border-radius: var(--radius-pill); color: #fff; background: var(--primary); font-size: 12px; font-weight: 600; cursor: pointer; transition: background var(--dur-micro) ease, transform var(--dur-hover) var(--ease-out-expo); }
+    .config-submit:hover { background: var(--primary-hover); transform: translateY(-2px); }
+    @media (max-width: 420px) {
+      .config-options--three { grid-template-columns: 1fr; }
+      .config-body { padding-inline: 18px; }
+    }
+
+    /* FAQ copiado da Home. */
+    .faq-section { position: relative; overflow: clip; padding: clamp(84px, 14vw, 126px) 18px clamp(100px, 18vw, 158px); border-top: 1px solid var(--border); background: var(--ivory); color: var(--ink); }
+    .faq-layout { width: min(100%, 1320px); margin-inline: auto; display: grid; gap: clamp(54px, 10vw, 94px); align-items: start; }
+    .faq-heading { max-width: 620px; }
+    .faq-title { max-width: 9.5ch; margin: 0; color: var(--ink); font: 500 clamp(54px, 13vw, 82px)/.9 "Cormorant Garamond", Georgia, serif; letter-spacing: -.055em; text-wrap: balance; }
+    .faq-title em { --outline-fill-color: var(--primary); display: inline-block; color: transparent; font-weight: 400; -webkit-text-stroke: 1.2px rgba(97,131,141,.58); paint-order: stroke fill; }
+    .faq-intro { max-width: 36em; margin: clamp(24px, 5vw, 36px) 0 0; color: var(--ink-muted); font-size: clamp(15px, 3.8vw, 17px); font-weight: 300; line-height: 1.72; text-wrap: pretty; }
+    .faq-list { min-width: 0; border-top: 1px solid var(--border); }
+    .faq-item { border-bottom: 1px solid var(--border); transition: border-color var(--dur-micro) ease; }
+    .faq-item:hover,
+    .faq-item[open] { border-color: rgba(97,131,141,.38); }
+    .faq-question { min-height: 78px; padding: 20px 0; display: grid; grid-template-columns: 30px minmax(0, 1fr) 42px; align-items: center; gap: 14px; color: var(--ink); cursor: pointer; list-style: none; transition: color var(--dur-micro) ease; }
+    .faq-question::-webkit-details-marker { display: none; }
+    .faq-question::marker { content: ""; }
+    .faq-question:hover,
+    .faq-item[open] .faq-question { color: var(--primary); }
+    .faq-number { color: var(--label); font: 500 9px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .14em; }
+    .faq-question-text { font: 600 clamp(23px, 6vw, 29px)/1.08 "Cormorant Garamond", Georgia, serif; letter-spacing: -.02em; text-wrap: pretty; }
+    .faq-icon { position: relative; width: 40px; height: 40px; display: grid; place-items: center; justify-self: end; border: 1px solid var(--border); border-radius: 50%; color: var(--primary); transition: transform var(--dur-hover) var(--ease-out-expo), border-color var(--dur-micro) ease, background var(--dur-micro) ease; }
+    .faq-icon::before,
+    .faq-icon::after { content: ""; position: absolute; width: 13px; height: 1px; border-radius: 999px; background: currentColor; }
+    .faq-icon::after { transform: rotate(90deg); }
+    .faq-item[open] .faq-icon { transform: rotate(45deg); border-color: var(--primary); background: var(--serene-50); }
+    .faq-item.is-closing .faq-question { color: var(--ink); }
+    .faq-item.is-closing .faq-icon { transform: rotate(0); border-color: var(--border); background: transparent; }
+    .faq-item.is-animating { will-change: height; }
+    .faq-answer { padding: 0 56px 26px 44px; color: var(--ink-muted); animation: faqAnswerIn 520ms var(--ease-out-expo) both; }
+    .faq-list[data-animated] .faq-answer { animation: none; }
+    .faq-answer p { max-width: 48em; margin: 0; font-size: clamp(14px, 3.8vw, 16px); font-weight: 300; line-height: 1.72; text-wrap: pretty; }
+    @keyframes faqAnswerIn { from { opacity: 0; transform: translate3d(0,-8px,0); } to { opacity: 1; transform: none; } }
+    @media (min-width: 900px) {
+      .faq-section { padding: clamp(112px, 10vw, 158px) clamp(34px, 5vw, 74px) clamp(130px, 13vw, 196px); }
+      .faq-layout { grid-template-columns: minmax(300px, 500px) minmax(420px, 680px); justify-content: space-between; gap: clamp(52px, 7vw, 110px); }
+      .faq-heading { position: sticky; top: clamp(54px, 8vh, 92px); }
+      .faq-title { font-size: clamp(70px, 6.2vw, 98px); }
+      .faq-question { min-height: 88px; padding-block: 24px; }
+      .faq-question-text { font-size: clamp(25px, 2.2vw, 32px); }
+    }
+
+    /* Footer copiado da Home. */
+    .site-footer { position: relative; isolation: isolate; overflow: hidden; padding: clamp(68px,9vw,118px) 20px calc(26px + env(safe-area-inset-bottom)); color: var(--white); background: linear-gradient(150deg,var(--brand-charcoal) 0%,#45423c 100%); }
+    .site-footer::before { content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none; opacity: .075; background-image: linear-gradient(rgba(255,255,255,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.16) 1px,transparent 1px); background-size: 68px 68px; -webkit-mask-image: linear-gradient(to bottom,transparent,#000 22%,#000 82%,transparent); mask-image: linear-gradient(to bottom,transparent,#000 22%,#000 82%,transparent); }
+    .site-footer::after { content: ""; position: absolute; z-index: -1; top: -220px; right: -180px; width: min(620px,88vw); aspect-ratio: 1; border-radius: 50%; pointer-events: none; opacity: .38; background: radial-gradient(circle,rgba(234,199,186,.22),transparent 68%); }
+    .footer-shell { position: relative; z-index: 2; width: min(100%,1440px); margin-inline: auto; }
+    .footer-intro { max-width: 780px; padding-bottom: clamp(42px,6vw,76px); }
+    .footer-kicker,
+    .footer-column-title { margin: 0; color: var(--accent); font: 500 10px/1.4 "JetBrains Mono",ui-monospace,monospace; letter-spacing: .18em; text-transform: uppercase; }
+    .footer-kicker { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+    .footer-kicker::before { content: ""; width: 34px; height: 1px; background: currentColor; }
+    .footer-statement { max-width: 10.8em; margin: 0; color: var(--white); font: 400 clamp(44px,8.7vw,104px)/.9 "Cormorant Garamond",Georgia,serif; letter-spacing: -.052em; text-wrap: balance; }
+    .footer-statement em { --outline-fill-color: var(--accent); display: inline-block; color: transparent; font-weight: 400; -webkit-text-stroke: 1.2px rgba(234,199,186,.52); paint-order: stroke fill; }
+    .footer-directory { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 38px clamp(18px,5vw,28px); padding-block: clamp(40px,5.5vw,68px); border-top: 1px solid rgba(255,255,255,.14); border-bottom: 1px solid rgba(255,255,255,.14); }
+    .footer-brand { grid-column: 1 / -1; max-width: 410px; }
+    .footer-contact { grid-column: 1; grid-row: 2; }
+    .footer-navigation { grid-column: 2; grid-row: 2; }
+    .footer-institutional { grid-column: 1; grid-row: 3; }
+    .footer-logo { display: inline-flex; width: clamp(172px,46vw,218px); margin-bottom: 18px; align-items: center; transition: opacity var(--dur-micro) ease,transform var(--dur-hover) var(--ease-out-expo); }
+    .footer-logo:hover { opacity: .9; transform: translateY(-3px); }
+    .footer-logo img { display: block; width: 100%; height: auto; }
+    .footer-contact-list,
+    .footer-link-list { margin: 0; color: rgba(255,255,255,.66); font-size: 13px; font-weight: 300; line-height: 1.8; overflow-wrap: anywhere; }
+    .footer-column-title { margin-bottom: 17px; color: rgba(255,255,255,.48); }
+    .footer-contact-list,
+    .footer-link-list { display: grid; gap: 8px; padding: 0; list-style: none; }
+    .footer-link { position: relative; display: inline-flex; width: fit-content; align-items: center; gap: 8px; color: rgba(255,255,255,.72); transition: color var(--dur-micro) ease,transform var(--dur-hover) var(--ease-out-expo); }
+    .footer-cookie-button { border: 0; padding: 0; color: inherit; background: transparent; cursor: pointer; font: inherit; text-align: left; }
+    .footer-link::after { content: ""; position: absolute; right: 0; bottom: 1px; left: 0; height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: right; transition: transform var(--dur-hover) var(--ease-out-expo); }
+    .footer-link:hover,
+    .footer-link:focus-visible { color: var(--white); transform: translateX(4px); }
+    .footer-link:hover::after,
+    .footer-link:focus-visible::after { transform: scaleX(1); transform-origin: left; }
+    .footer-bottom { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 26px; color: rgba(255,255,255,.48); font: 500 9px/1.7 "JetBrains Mono",ui-monospace,monospace; letter-spacing: .13em; text-align: center; text-transform: uppercase; }
+    .footer-bottom-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 22px; }
+    .footer-bottom a { color: rgba(255,255,255,.62); transition: color var(--dur-micro) ease; }
+    .footer-bottom a:hover { color: var(--accent); }
+    .footer-bottom .footer-developer-link:hover { color: #0092f2; }
+    .footer-wordmark { position: absolute; z-index: 0; right: 0; bottom: -2.5vw; left: 0; overflow: hidden; pointer-events: none; opacity: .12; }
+    .footer-wordmark-track { display: flex; width: max-content; will-change: transform; animation: footerWordmarkMarquee 34s linear infinite; }
+    .footer-wordmark-copy { display: block; flex: 0 0 auto; padding-right: .24em; color: transparent; font: 500 clamp(96px,15.5vw,300px)/.72 "Cormorant Garamond",Georgia,serif; letter-spacing: -.055em; white-space: nowrap; -webkit-text-stroke: 1px rgba(255,255,255,.8); }
+    @keyframes footerWordmarkMarquee { to { transform: translate3d(-50%,0,0); } }
+
+    .whatsapp-fab { position: fixed; z-index: 45; right: max(18px,env(safe-area-inset-right)); bottom: max(18px,env(safe-area-inset-bottom)); width: 52px; height: 52px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.44); border-radius: 50%; color: var(--white); background: var(--primary); box-shadow: 0 18px 42px -12px rgba(56,53,49,.38),inset 0 1px 0 rgba(255,255,255,.24); transition: color var(--dur-micro) ease,background var(--dur-micro) ease,transform var(--dur-hover) var(--ease-out-expo); }
+    .whatsapp-fab svg { width: 23px; height: 23px; display: block; fill: currentColor; }
+    .whatsapp-fab:hover { color: #fff; background: #25d366; transform: translateY(-4px); }
+    @media (min-width: 600px) {
+      .site-footer { padding-inline: clamp(28px,5vw,70px); }
+      .footer-directory { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .footer-brand { grid-column: 1 / -1; }
+      .footer-bottom { flex-direction: row; align-items: center; justify-content: space-between; text-align: left; }
+      .footer-bottom-links { justify-content: flex-end; }
+      .whatsapp-fab { right: max(26px,env(safe-area-inset-right)); bottom: max(26px,env(safe-area-inset-bottom)); width: 58px; height: 58px; }
+      .selection-fab { left: max(26px,env(safe-area-inset-left)); bottom: max(26px,env(safe-area-inset-bottom)); min-height: 58px; padding-inline: 22px; }
+    }
+    @media (min-width: 1000px) {
+      .footer-directory { grid-template-columns: minmax(300px,1.5fr) repeat(3,minmax(150px,.72fr)); gap: clamp(36px,5vw,78px); }
+      .footer-brand,.footer-contact,.footer-navigation,.footer-institutional { grid-column: auto; grid-row: auto; }
+    }
+
+    @supports not (-webkit-text-stroke: 1px #000) {
+      .faq-title em,
+      .footer-statement em { color: var(--primary); }
+      .footer-statement em { color: var(--accent); }
+      .scroll-outline-fill::before { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .section-motion[data-motion-ready] .motion-reveal { opacity: 1; transform: none; filter: none; }
+      .footer-wordmark-track { animation: none; transform: translateX(-8%); }
+    }
+
+    @media (forced-colors: active) {
+      .faq-title em,
+      .footer-statement em { color: CanvasText; -webkit-text-stroke: 0; }
+      .selection-overlay { background: Canvas; }
+    }
+  </style>
+
+  <script defer src="assets/cookie-consent.js"></script>
+  <script defer src="assets/smooth-scroll.js"></script>
+  <script defer src="assets/catalogo.js"></script>
+</head>
+
+<body>
+  <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
+
+  <header class="site-header" data-site-header>
+    <div class="header-shell">
+      <a class="header-brand" href="index.html" aria-label="Encantos do Rosário — página inicial">
+        <span class="header-brand-name">Encantos do Rosário</span>
+      </a>
+
+      <button class="header-menu-toggle" type="button" aria-label="Abrir menu de navegação" aria-controls="primary-navigation" aria-expanded="false" data-menu-toggle>
+        <span class="header-menu-icon" aria-hidden="true"></span>
+      </button>
+
+      <nav class="header-nav" id="primary-navigation" aria-label="Navegação principal" aria-hidden="true" data-header-nav>
+        <a class="header-nav-link" href="index.html#detalhes">Sobre</a>
+        <a class="header-nav-link" href="index.html#como-funciona">Como funciona</a>
+        <a class="header-nav-link" href="index.html#produtos">Produtos</a>
+        <a class="header-nav-link" href="#faq">FAQ</a>
+        <a class="header-nav-link header-catalog-link" href="catalogo.html" aria-current="page">Catálogo <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo-principal">
+    <section class="catalog-hero" aria-labelledby="catalog-title">
+      <div class="catalog-hero-inner">
+        <p class="catalog-kicker motion-reveal">Encantos do Rosário</p>
+        <h1 class="catalog-title motion-reveal motion-delay-1" id="catalog-title">Catálogo</h1>
+        <p class="catalog-lead motion-reveal motion-delay-2">Conheça as peças disponíveis e reúna em sua seleção aquelas que mais tocaram seu coração.</p>
+      </div>
+    </section>
+
+    <section class="products-section section-motion" id="produtos" aria-labelledby="products-title">
+      <div class="products-layout">
+        <header class="products-heading">
+          <p class="products-kicker motion-reveal">Peças disponíveis</p>
+          <h2 class="products-title motion-reveal motion-delay-1" id="products-title">Escolha com calma.</h2>
+          <p class="products-subtitle motion-reveal motion-delay-2">Use os filtros para navegar pelas categorias e adicione à seleção as peças sobre as quais deseja conversar.</p>
+        </header>
+
+        <nav class="products-filter-shell motion-reveal motion-delay-3" aria-label="Filtrar produtos por categoria">
+          <div class="products-filter" data-products-filter>
+            <button class="products-filter-button" type="button" data-category="todos" aria-pressed="true">Todos</button>
+            <button class="products-filter-button" type="button" data-category="tercos" aria-pressed="false">Terços</button>
+            <button class="products-filter-button" type="button" data-category="pulseiras" aria-pressed="false">Pulseiras</button>
+            <button class="products-filter-button" type="button" data-category="escapularios" aria-pressed="false">Escapulários</button>
+            <button class="products-filter-button" type="button" data-category="colares" aria-pressed="false">Colares</button>
+            <button class="products-filter-button" type="button" data-category="chaveiros" aria-pressed="false">Chaveiros</button>
+            <button class="products-filter-button" type="button" data-category="terco-veiculo" aria-pressed="false">Terço veículo</button>
+            <button class="products-filter-button" type="button" data-category="conjuntos" aria-pressed="false">Conjuntos</button>
+            <button class="products-filter-button" type="button" data-category="brincos" aria-pressed="false">Brincos</button>
+          </div>
+        </nav>
+
+        <div class="products-grid" data-products-grid role="list" aria-label="Todos os produtos" aria-live="polite">
+          <article class="product-card motion-reveal" id="produto-rosario-rosa-da-promessa" data-product-id="rosario-rosa-da-promessa" data-product-category="tercos" role="listitem">
+            <figure class="product-card-media">
+              <img src="assets/produto-rosario-blush.jpg" srcset="assets/produto-rosario-blush-450.jpg 450w, assets/produto-rosario-blush.jpg 900w" sizes="(min-width:1160px) 22vw,(min-width:560px) 46vw,100vw" width="900" height="900" loading="eager" fetchpriority="high" decoding="async" alt="Rosário artesanal de contas rosadas com medalha e crucifixo dourados">
+            </figure>
+            <div class="product-card-body">
+              <p class="product-card-category">Devoção</p>
+              <h3 class="product-card-title">Rosário Rosa da Promessa</h3>
+              <p class="product-card-description">Contas em quartzo rosa, metais dourados e medalha mariana.</p>
+              <p class="product-card-price">A partir de <strong>R$ 60,00</strong></p>
+              <div class="selection-control" data-selection-control="rosario-rosa-da-promessa"></div>
+            </div>
+          </article>
+
+          <article class="product-card motion-reveal motion-delay-1" id="produto-rosario-perola-da-graca" data-product-id="rosario-perola-da-graca" data-product-category="tercos" role="listitem">
+            <figure class="product-card-media">
+              <img src="assets/produto-rosario-perolas.jpg" srcset="assets/produto-rosario-perolas-450.jpg 450w, assets/produto-rosario-perolas.jpg 900w" sizes="(min-width:1160px) 22vw,(min-width:560px) 46vw,100vw" width="900" height="900" loading="lazy" decoding="async" alt="Rosário artesanal de pérolas claras com medalha e crucifixo dourados">
+            </figure>
+            <div class="product-card-body">
+              <p class="product-card-category">Noivas</p>
+              <h3 class="product-card-title">Rosário Pérola da Graça</h3>
+              <p class="product-card-description">Pérolas luminosas e acabamento dourado para uma presença delicada.</p>
+              <p class="product-card-price">A partir de <strong>R$ 60,00</strong></p>
+              <div class="selection-control" data-selection-control="rosario-perola-da-graca"></div>
+            </div>
+          </article>
+
+          <article class="product-card motion-reveal motion-delay-2" id="produto-rosario-azul-sereno" data-product-id="rosario-azul-sereno" data-product-category="tercos" role="listitem">
+            <figure class="product-card-media">
+              <img src="assets/produto-rosario-sereno.jpg" srcset="assets/produto-rosario-sereno-450.jpg 450w, assets/produto-rosario-sereno.jpg 900w" sizes="(min-width:1160px) 22vw,(min-width:560px) 46vw,100vw" width="900" height="900" loading="lazy" decoding="async" alt="Rosário artesanal de contas azul-sereno com medalha e crucifixo prateados">
+            </figure>
+            <div class="product-card-body">
+              <p class="product-card-category">Sacramentos</p>
+              <h3 class="product-card-title">Rosário Azul Sereno</h3>
+              <p class="product-card-description">Cristais azulados, metais prateados e uma composição leve e contemplativa.</p>
+              <p class="product-card-price">A partir de <strong>R$ 60,00</strong></p>
+              <div class="selection-control" data-selection-control="rosario-azul-sereno"></div>
+            </div>
+          </article>
+
+          <article class="product-card motion-reveal motion-delay-3" id="produto-dezena-manto-de-maria" data-product-id="dezena-manto-de-maria" data-product-category="tercos" role="listitem">
+            <figure class="product-card-media">
+              <img src="assets/produto-dezena-perolas.jpg" srcset="assets/produto-dezena-perolas-450.jpg 450w, assets/produto-dezena-perolas.jpg 900w" sizes="(min-width:1160px) 22vw,(min-width:560px) 46vw,100vw" width="900" height="900" loading="lazy" decoding="async" alt="Dezena artesanal de pérolas com medalha mariana e crucifixo dourado">
+            </figure>
+            <div class="product-card-body">
+              <p class="product-card-category">Família</p>
+              <h3 class="product-card-title">Dezena Manto de Maria</h3>
+              <p class="product-card-description">Uma peça compacta em pérolas e dourado para acompanhar a oração diária.</p>
+              <p class="product-card-price">A partir de <strong>R$ 60,00</strong></p>
+              <div class="selection-control" data-selection-control="dezena-manto-de-maria"></div>
+            </div>
+          </article>
+
+          <div class="products-empty" data-products-empty hidden role="status">
+            <div><strong>Novas peças em breve.</strong><span>Ainda não há produtos cadastrados nesta categoria.</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq-section section-motion" id="faq" aria-labelledby="faq-title">
+      <div class="faq-layout">
+        <header class="faq-heading">
+          <p class="faq-kicker motion-reveal">Perguntas frequentes</p>
+          <h2 class="faq-title motion-reveal motion-delay-1" id="faq-title" aria-label="Antes de escolher, tire suas dúvidas.">Antes de escolher, tire suas <em class="scroll-outline-fill" data-text="dúvidas." data-scroll-outline>dúvidas.</em></h2>
+          <p class="faq-intro motion-reveal motion-delay-2">Encontre aqui respostas sobre produtos, personalização, prazos e envio. Os textos abaixo são marcações prontas para receber o conteúdo definitivo.</p>
+        </header>
+
+        <div class="faq-list" aria-label="Lista de perguntas frequentes">
+          <details class="faq-item motion-reveal" name="faq-accordion" open>
+            <summary class="faq-question"><span class="faq-number" aria-hidden="true">01</span><span class="faq-question-text">Pergunta exemplo sobre personalização?</span><span class="faq-icon" aria-hidden="true"></span></summary>
+            <div class="faq-answer"><p>Resposta exemplo. Este espaço acomoda explicações curtas ou detalhadas sobre opções, limites e etapas da personalização.</p></div>
+          </details>
+          <details class="faq-item motion-reveal motion-delay-1" name="faq-accordion">
+            <summary class="faq-question"><span class="faq-number" aria-hidden="true">02</span><span class="faq-question-text">Pergunta exemplo sobre materiais?</span><span class="faq-icon" aria-hidden="true"></span></summary>
+            <div class="faq-answer"><p>Resposta exemplo para apresentar pedras, metais, acabamentos e demais materiais usados na criação das peças.</p></div>
+          </details>
+          <details class="faq-item motion-reveal motion-delay-2" name="faq-accordion">
+            <summary class="faq-question"><span class="faq-number" aria-hidden="true">03</span><span class="faq-question-text">Pergunta exemplo sobre prazo de produção?</span><span class="faq-icon" aria-hidden="true"></span></summary>
+            <div class="faq-answer"><p>Resposta exemplo para explicar como o prazo é calculado e em qual momento ele é confirmado com a cliente.</p></div>
+          </details>
+          <details class="faq-item motion-reveal motion-delay-3" name="faq-accordion">
+            <summary class="faq-question"><span class="faq-number" aria-hidden="true">04</span><span class="faq-question-text">Pergunta exemplo sobre envio?</span><span class="faq-icon" aria-hidden="true"></span></summary>
+            <div class="faq-answer"><p>Resposta exemplo sobre regiões atendidas, rastreamento, embalagem e prazo estimado de transporte.</p></div>
+          </details>
+          <details class="faq-item motion-reveal motion-delay-3" name="faq-accordion">
+            <summary class="faq-question"><span class="faq-number" aria-hidden="true">05</span><span class="faq-question-text">Pergunta exemplo sobre cuidados com a peça?</span><span class="faq-icon" aria-hidden="true"></span></summary>
+            <div class="faq-answer"><p>Resposta exemplo para orientar limpeza, armazenamento e conservação dos detalhes artesanais ao longo do tempo.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer section-motion" aria-label="Rodapé do site">
+    <div class="footer-wordmark" aria-hidden="true"><div class="footer-wordmark-track"><span class="footer-wordmark-copy">ENCANTOS DO ROSÁRIO</span><span class="footer-wordmark-copy">ENCANTOS DO ROSÁRIO</span></div></div>
+    <div class="footer-shell">
+      <header class="footer-intro">
+        <p class="footer-kicker motion-reveal">Encantos do Rosário</p>
+        <h2 class="footer-statement motion-reveal motion-delay-1" aria-label="Feito para tornar a fé e o afeto memoráveis.">Feito para tornar a fé e o afeto <em class="scroll-outline-fill" data-text="memoráveis." data-scroll-outline>memoráveis.</em></h2>
+      </header>
+      <div class="footer-directory">
+        <section class="footer-brand motion-reveal" aria-labelledby="footer-brand-title">
+          <a class="footer-logo" id="footer-brand-title" href="index.html" aria-label="Encantos do Rosário — página inicial"><img src="assets/logo-encantos-do-rosario.svg" width="144" height="143" loading="lazy" decoding="async" alt="Encantos do Rosário"></a>
+        </section>
+        <section class="footer-contact motion-reveal motion-delay-1" aria-labelledby="footer-contact-title">
+          <h2 class="footer-column-title" id="footer-contact-title">Contato</h2>
+          <address><ul class="footer-contact-list"><li><a class="footer-link" href="https://wa.me/5562981112376" target="_blank" rel="noopener noreferrer">WhatsApp · (62) 98111-2376</a></li><li>Goiânia — Goiás</li><li>CNPJ · 66.204.250/0001-51</li></ul></address>
+        </section>
+        <nav class="footer-navigation motion-reveal motion-delay-2" aria-labelledby="footer-navigation-title">
+          <h2 class="footer-column-title" id="footer-navigation-title">Navegação</h2>
+          <ul class="footer-link-list"><li><a class="footer-link" href="index.html#detalhes">Sobre</a></li><li><a class="footer-link" href="index.html#como-funciona">Como funciona</a></li><li><a class="footer-link" href="index.html#produtos">Produtos</a></li><li><a class="footer-link" href="#faq">Perguntas frequentes</a></li></ul>
+        </nav>
+        <nav class="footer-institutional motion-reveal motion-delay-3" aria-labelledby="footer-institutional-title">
+          <h2 class="footer-column-title" id="footer-institutional-title">Institucional</h2>
+          <ul class="footer-link-list"><li><a class="footer-link" href="index.html">Início</a></li><li><a class="footer-link" href="catalogo.html" aria-current="page">Catálogo</a></li><li><a class="footer-link" href="privacidade-e-termos.html">Termos de Uso e Política de Privacidade</a></li><li><button class="footer-link footer-cookie-button" type="button" data-cookie-settings>Preferências de cookies</button></li></ul>
+        </nav>
+      </div>
+      <div class="footer-bottom"><span>© <span data-current-year>2026</span> Encantos do Rosário. Todos os direitos reservados.</span><div class="footer-bottom-links"><span>Desenvolvido por <a class="footer-developer-link" href="https://thbarreto.com.br/" target="_blank" rel="noopener noreferrer">Thiago Barreto <span aria-hidden="true">↗</span></a></span></div></div>
+    </div>
+  </footer>
+
+  <button class="selection-fab" type="button" aria-haspopup="dialog" aria-controls="selection-drawer" data-selection-open>
+    <span>Minha seleção · <span data-selection-label-count>0 itens</span></span><span class="selection-fab-count" data-selection-badge>0</span>
+  </button>
+
+  <button class="selection-overlay" type="button" tabindex="-1" aria-label="Fechar minha seleção" data-selection-overlay></button>
+  <aside class="selection-drawer" id="selection-drawer" role="dialog" aria-modal="true" aria-labelledby="selection-title" aria-hidden="true" data-selection-drawer>
+    <header class="selection-drawer-header">
+      <div><p class="selection-drawer-kicker">Produtos de interesse</p><h2 class="selection-drawer-title" id="selection-title">Minha seleção</h2></div>
+      <button class="selection-close" type="button" aria-label="Fechar minha seleção" data-selection-close>×</button>
+    </header>
+    <div class="selection-items" data-selection-items data-lenis-prevent data-lenis-prevent-wheel data-lenis-prevent-touch></div>
+    <footer class="selection-drawer-footer">
+      <div class="lead-summary" data-lead-summary>
+        <p class="selection-summary"><span>Total selecionado</span><strong data-selection-total>0 itens</strong></p>
+        <p class="selection-summary selection-summary-value"><span>Valor estimado</span><strong data-selection-value>R$ 0,00</strong></p>
+        <button class="selection-continue" type="button" disabled data-selection-continue>Continuar para atendimento</button>
+      </div>
+      <div class="lead-contact" data-lead-contact hidden>
+        <p class="lead-contact-intro">Deixe seus dados para a Aline receber sua seleção organizada e continuar o atendimento.</p>
+        <form class="lead-form" data-lead-form novalidate>
+          <label class="lead-field">
+            <span class="lead-label">Seu nome</span>
+            <input class="lead-input" name="name" type="text" minlength="2" maxlength="80" autocomplete="name" placeholder="Como podemos chamar você?" required data-lead-name>
+          </label>
+          <label class="lead-field">
+            <span class="lead-label">WhatsApp com DDD</span>
+            <input class="lead-input" name="phone" type="tel" minlength="10" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="(62) 99999-9999" required data-lead-phone>
+          </label>
+          <label class="lead-honeypot" aria-hidden="true">Não preencha<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+          <label class="lead-consent">
+            <input name="consent" type="checkbox" required>
+            <span>Autorizo o uso destes dados para responder ao meu pedido, conforme os <a href="privacidade-e-termos.html" target="_blank" rel="noopener">Termos e a Política de Privacidade</a>.</span>
+          </label>
+          <div class="lead-form-actions">
+            <button class="lead-back" type="button" data-lead-back>Voltar</button>
+            <button class="lead-submit" type="submit" data-lead-submit>Enviar seleção</button>
+          </div>
+        </form>
+        <div class="lead-success" data-lead-success hidden>
+          <span class="lead-success-icon" aria-hidden="true">✓</span>
+          <strong>Seleção enviada.</strong>
+          <p>A Aline recebeu seus produtos de interesse e continuará o atendimento pelo WhatsApp informado.</p>
+        </div>
+      </div>
+      <p class="selection-status" role="status" aria-live="polite" data-selection-status></p>
+    </footer>
+  </aside>
+
+  <button class="selection-overlay config-overlay" type="button" tabindex="-1" aria-label="Fechar configurador" data-config-overlay></button>
+  <aside class="config-drawer" id="config-drawer" role="dialog" aria-modal="true" aria-labelledby="config-title" aria-hidden="true" data-config-drawer>
+    <header class="selection-drawer-header">
+      <div><p class="selection-drawer-kicker">Calcule sua peça</p><h2 class="selection-drawer-title" id="config-title">Personalizar</h2></div>
+      <button class="selection-close" type="button" aria-label="Fechar configurador" data-config-close>×</button>
+    </header>
+
+    <div class="config-body" data-lenis-prevent data-lenis-prevent-wheel data-lenis-prevent-touch>
+      <div class="config-product">
+        <img src="assets/produto-rosario-blush-450.jpg" width="76" height="76" alt="" data-config-image>
+        <div><p class="config-product-label">Produto escolhido</p><h3 class="config-product-title" data-config-product-title>Rosário</h3></div>
+      </div>
+
+      <form class="config-form" id="product-config-form" data-config-form>
+        <fieldset class="config-fieldset">
+          <legend class="config-legend">Linha</legend>
+          <div class="config-options">
+            <label class="config-choice"><input type="radio" name="line" value="classica" checked><span><span class="config-choice-name">Clássica</span><span class="config-choice-price config-choice-price--included">Incluso</span></span></label>
+            <label class="config-choice"><input type="radio" name="line" value="premium"><span><span class="config-choice-name">Premium</span><span class="config-choice-price">+ R$ 15,00</span></span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="config-fieldset">
+          <legend class="config-legend">Montagem</legend>
+          <div class="config-options">
+            <label class="config-choice"><input type="radio" name="assembly" value="cordao" checked><span><span class="config-choice-name">Cordão</span><span class="config-choice-price config-choice-price--included">Incluso</span></span></label>
+            <label class="config-choice"><input type="radio" name="assembly" value="contrapino"><span><span class="config-choice-name">Contrapino</span><span class="config-choice-price">+ R$ 15,00</span></span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="config-fieldset">
+          <legend class="config-legend">Cor do metal</legend>
+          <div class="config-options config-options--three">
+            <label class="config-choice"><input type="radio" name="metal" value="prata"><span><span class="config-choice-name">Prata</span><span class="config-choice-price config-choice-price--included">Incluso</span></span></label>
+            <label class="config-choice"><input type="radio" name="metal" value="dourado" checked><span><span class="config-choice-name">Dourado</span><span class="config-choice-price config-choice-price--included">Incluso</span></span></label>
+            <label class="config-choice"><input type="radio" name="metal" value="ouro-velho"><span><span class="config-choice-name">Ouro velho</span><span class="config-choice-price config-choice-price--included">Incluso</span></span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="config-fieldset">
+          <legend class="config-legend">Personalização do nome</legend>
+          <div class="config-options config-options--three">
+            <label class="config-choice"><input type="radio" name="nameType" value="nenhum" checked><span><span class="config-choice-name">Sem nome</span><span class="config-choice-price config-choice-price--included">Incluso</span></span></label>
+            <label class="config-choice"><input type="radio" name="nameType" value="resina"><span><span class="config-choice-name">Em resina</span><span class="config-choice-price">+ R$ 5,00</span></span></label>
+            <label class="config-choice"><input type="radio" name="nameType" value="metal"><span><span class="config-choice-name">Em metal</span><span class="config-choice-price">+ R$ 3/letra · mín. R$ 10</span></span></label>
+          </div>
+          <div class="config-name-wrap" data-name-wrap hidden>
+            <label class="config-label" for="config-name">Nome a personalizar</label>
+            <input class="config-input" id="config-name" name="personalizedName" type="text" maxlength="20" autocomplete="off" placeholder="Ex.: ANGELA" data-config-name>
+            <div class="config-input-meta"><span data-name-rule>Informe o nome</span><span><span data-letter-count>0</span> letras</span></div>
+          </div>
+        </fieldset>
+
+        <fieldset class="config-fieldset">
+          <legend class="config-legend">Adicionais</legend>
+          <div class="config-extras">
+            <label class="config-check"><input type="checkbox" name="photo"><span>Medalha com foto pessoal em resina</span><strong>+ R$ 20</strong></label>
+            <label class="config-check"><input type="checkbox" name="mysteries"><span>Placa para contemplação dos Mistérios</span><strong>+ R$ 25</strong></label>
+            <div class="config-check">
+              <span aria-hidden="true">+</span><span>Pingente adicional</span>
+              <div class="config-stepper" aria-label="Quantidade de pingentes adicionais">
+                <button type="button" aria-label="Diminuir pingentes" data-pendant-decrease>−</button><output data-pendant-count>0</output><button type="button" aria-label="Aumentar pingentes" data-pendant-increase>+</button>
+              </div>
+            </div>
+          </div>
+        </fieldset>
+      </form>
+    </div>
+
+    <footer class="config-estimate">
+      <div class="config-price-lines" data-config-breakdown></div>
+      <div class="config-total"><span>Valor estimado</span><strong data-config-total>R$ 60,00</strong></div>
+      <p class="config-disclaimer">O valor final, a disponibilidade e os detalhes artesanais serão confirmados no atendimento pelo WhatsApp.</p>
+      <button class="config-submit" type="submit" form="product-config-form" data-config-submit>Adicionar esta configuração à seleção</button>
+    </footer>
+  </aside>
+
+  <a class="whatsapp-fab" href="https://wa.me/5562981112376?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20gostaria%20de%20conhecer%20melhor%20as%20pe%C3%A7as%20da%20Encantos%20do%20Ros%C3%A1rio." target="_blank" rel="noopener noreferrer" aria-label="Conversar no WhatsApp com a Encantos do Rosário — mensagem inicial preenchida">
+    <svg viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32 101.5 32 1.9 131.6 1.9 254c0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
+  </a>
+</body>
+</html>

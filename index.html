@@ -1,0 +1,3486 @@
+<!doctype html>
+<html lang="pt-BR" data-video-state="idle">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Rosários especiais feitos para acompanhar a sua fé, com delicadeza, significado e acabamento artesanal.">
+  <link rel="icon" href="assets/favicon-encantos-do-rosario.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <!-- Preencha `content` com o ID do projeto quando o Microsoft Clarity for ativado. -->
+  <meta name="ms-clarity-project-id" content="">
+  <title>Encantos do Rosário — Fé em cada detalhe</title>
+
+  <!--
+    DEPENDÊNCIAS E PESO CRÍTICO
+    Google Fonts segue o Design System V3 e usa display=swap com fallbacks nativos.
+    Lenis é o único aprimoramento de interação externo: seus arquivos são carregados
+    sob demanda em desktop, tablet e mobile. Economia de dados, reduced-motion ou
+    falha da CDN preservam a rolagem nativa sem caminho bloqueado.
+    GSAP, ScrollTrigger e outros runtimes continuam fora do bundle crítico.
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/cookie-consent.css">
+
+  <!-- Poster local leve (68 kB): LCP e fallback caso o vídeo/JS falhe. -->
+  <link rel="preload" as="image" href="assets/video-fallback.jpg" fetchpriority="high">
+
+  <style>
+    /* ======================================================================
+       1. TOKENS — recorte canônico do Design System V3 "Luminous Atelier"
+       ====================================================================== */
+    :root {
+      --brand-serene: #61838d;
+      --brand-blush: #eac7ba;
+      --brand-cream: #fbf6ec;
+      --brand-charcoal: #383531;
+
+      --serene-50: #eff3f4;
+      --serene-100: #dce5e7;
+      --serene-600: #4e6e78;
+      --serene-700: #3d5a63;
+      --blush-50: #fbf0ea;
+      --blush-200: #f2dece;
+      --blush-700: #8a5140;
+      --cream-50: #fff;
+      --cream-300: #f5ede0;
+      --cream-500: #e2d5cb;
+      --charcoal-500: #8a8077;
+      --charcoal-600: #6b6560;
+
+      --primary: var(--brand-serene);
+      --primary-hover: var(--serene-600);
+      --primary-active: var(--serene-700);
+      --accent: var(--brand-blush);
+      --label: var(--blush-700);
+      --ink: var(--brand-charcoal);
+      --ink-muted: var(--charcoal-600);
+      --white: var(--cream-50);
+      --ivory: var(--brand-cream);
+      --pearl: var(--cream-300);
+      --border: var(--cream-500);
+
+      --ease-out-expo: cubic-bezier(.16, 1, .3, 1);
+      --ease-soft: cubic-bezier(.33, 1, .68, 1);
+      --dur-hover: 450ms;
+      --dur-micro: 220ms;
+      --shadow-soft: 0 24px 60px rgba(97, 131, 141, .10);
+      --shadow-lift: 0 30px 80px -20px rgba(56, 53, 49, .18);
+      --radius-lg: 24px;
+      --radius-xl: 32px;
+      --radius-pill: 999px;
+
+      --scroll-progress: 0;
+      --copy-shift: 0px;
+      --media-scale: 1;
+      --media-shift-x: 0px;
+      --mobile-copy-exit: 0px;
+      --mobile-copy-opacity: 1;
+      --media-wash-opacity: 1;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      background: var(--white);
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* Evita suavização duplicada de âncoras quando o Lenis está ativo. */
+    html[data-smooth-scroll="ready"] { scroll-behavior: auto; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      overflow-x: clip;
+      background: var(--white);
+      color: var(--ink);
+      font-family: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+
+    :focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 4px;
+      border-radius: 6px;
+    }
+
+    ::selection { background: var(--primary); color: #fff; }
+
+    /* ======================================================================
+       HEADER — vidro leve do Design System V3. A direção da rolagem é
+       detectada em JavaScript; sem JS, a navegação permanece fixa e funcional.
+       ====================================================================== */
+    .skip-link {
+      position: fixed;
+      z-index: 110;
+      top: 10px;
+      left: 12px;
+      padding: 11px 16px;
+      border-radius: var(--radius-pill);
+      color: #fff;
+      background: var(--primary-active);
+      font-size: 13px;
+      transform: translate3d(0, -160%, 0);
+      transition: transform var(--dur-micro) var(--ease-out-expo);
+    }
+
+    .skip-link:focus { transform: translate3d(0, 0, 0); }
+
+    .site-header {
+      position: fixed;
+      z-index: 80;
+      top: 0;
+      right: 0;
+      left: 0;
+      padding-top: env(safe-area-inset-top);
+      border-bottom: 1px solid rgba(97, 131, 141, .10);
+      background: rgba(255, 255, 255, .82);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      backdrop-filter: blur(18px) saturate(140%);
+      transform: translate3d(0, 0, 0);
+      transition:
+        transform 620ms var(--ease-out-expo),
+        background-color 360ms ease,
+        border-color 360ms ease,
+        box-shadow 480ms var(--ease-out-expo);
+    }
+
+    .site-header.is-scrolled {
+      background: rgba(255, 255, 255, .91);
+      border-bottom-color: rgba(226, 213, 203, .72);
+      box-shadow: 0 16px 46px -34px rgba(56, 53, 49, .48);
+    }
+
+    .site-header.is-hidden {
+      transform: translate3d(0, calc(-100% - 12px), 0);
+    }
+
+    .site-header:focus-within { transform: translate3d(0, 0, 0); }
+
+    .header-shell {
+      position: relative;
+      width: min(100%, 1536px);
+      min-height: 68px;
+      margin: 0 auto;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .header-brand {
+      display: inline-flex;
+      min-width: 0;
+      align-items: center;
+      color: var(--ink);
+    }
+
+    .header-brand-name {
+      overflow: hidden;
+      color: var(--ink);
+      font: 600 clamp(18px, 5.4vw, 22px)/1 "Cormorant Garamond", Georgia, serif;
+      letter-spacing: -.025em;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .header-menu-toggle {
+      width: 46px;
+      height: 46px;
+      flex: 0 0 46px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      color: var(--ink);
+      background: rgba(255,255,255,.72);
+      cursor: pointer;
+      transition:
+        border-color var(--dur-micro) ease,
+        background var(--dur-micro) ease,
+        transform var(--dur-hover) var(--ease-out-expo);
+    }
+
+    .header-menu-toggle:hover,
+    .header-menu-toggle:focus-visible {
+      border-color: var(--primary);
+      background: var(--serene-50);
+    }
+
+    .header-menu-icon,
+    .header-menu-icon::before,
+    .header-menu-icon::after {
+      width: 18px;
+      height: 1.5px;
+      display: block;
+      border-radius: 2px;
+      background: currentColor;
+      transition: transform 440ms var(--ease-out-expo), opacity 180ms ease;
+    }
+
+    .header-menu-icon { position: relative; }
+    .header-menu-icon::before,
+    .header-menu-icon::after { content: ""; position: absolute; left: 0; }
+    .header-menu-icon::before { transform: translateY(-6px); }
+    .header-menu-icon::after { transform: translateY(6px); }
+
+    .site-header.is-menu-open .header-menu-icon { background: transparent; }
+    .site-header.is-menu-open .header-menu-icon::before { transform: rotate(45deg); }
+    .site-header.is-menu-open .header-menu-icon::after { transform: rotate(-45deg); }
+
+    .header-nav {
+      position: absolute;
+      top: calc(100% + 9px);
+      right: 12px;
+      left: 12px;
+      display: grid;
+      gap: 4px;
+      padding: 10px;
+      border: 1px solid rgba(226, 213, 203, .90);
+      border-radius: 18px;
+      background: rgba(255,255,255,.96);
+      box-shadow: var(--shadow-lift);
+      -webkit-backdrop-filter: blur(20px) saturate(145%);
+      backdrop-filter: blur(20px) saturate(145%);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate3d(0, -10px, 0) scale(.985);
+      transform-origin: top;
+      transition:
+        opacity 240ms ease,
+        visibility 240ms ease,
+        transform 460ms var(--ease-out-expo);
+    }
+
+    .site-header.is-menu-open .header-nav {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .header-nav-link {
+      position: relative;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      border-radius: 12px;
+      color: var(--ink-muted);
+      font: 500 10px/1 "JetBrains Mono", monospace;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      transition: color var(--dur-micro) ease, background var(--dur-micro) ease;
+    }
+
+    .header-nav-link:hover,
+    .header-nav-link:focus-visible,
+    .header-nav-link.is-active {
+      color: var(--ink);
+      background: var(--serene-50);
+    }
+
+    .header-nav-link.is-active { color: var(--primary-active); }
+
+    .header-catalog-link {
+      justify-content: center;
+      margin-top: 4px;
+      color: #fff;
+      background: var(--primary);
+      font-weight: 700;
+    }
+
+    .header-catalog-link:hover,
+    .header-catalog-link:focus-visible {
+      color: #fff;
+      background: var(--primary-hover);
+    }
+
+    main section[id] { scroll-margin-top: 88px; }
+
+    @media (min-width: 900px) {
+      .header-shell {
+        min-height: 74px;
+        padding-inline: clamp(24px, 4vw, 58px);
+      }
+
+      .header-brand-name { font-size: clamp(20px, 1.7vw, 24px); }
+      .header-menu-toggle { display: none; }
+
+      .header-nav {
+        position: static;
+        display: flex;
+        align-items: center;
+        gap: clamp(18px, 2.15vw, 32px);
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: none;
+      }
+
+      .header-nav-link {
+        min-height: 40px;
+        padding: 0;
+        border-radius: 0;
+        background: transparent;
+      }
+
+      .header-nav-link::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        bottom: 5px;
+        left: 0;
+        height: 1px;
+        background: var(--primary);
+        transform: scaleX(0);
+        transform-origin: right;
+        transition: transform var(--dur-hover) var(--ease-out-expo);
+      }
+
+      .header-nav-link:hover,
+      .header-nav-link:focus-visible,
+      .header-nav-link.is-active { background: transparent; }
+
+      .header-nav-link:hover::after,
+      .header-nav-link:focus-visible::after,
+      .header-nav-link.is-active::after {
+        transform: scaleX(1);
+        transform-origin: left;
+      }
+
+      .header-catalog-link {
+        min-height: 42px;
+        margin: 0;
+        padding: 0 20px;
+        border-radius: var(--radius-pill);
+        color: #fff;
+        background: var(--primary);
+        box-shadow: 0 12px 28px -18px rgba(97,131,141,.72);
+      }
+
+      .header-catalog-link:hover,
+      .header-catalog-link:focus-visible {
+        color: #fff;
+        background: var(--primary-hover);
+      }
+
+      .header-catalog-link::after { display: none; }
+    }
+
+    /* ======================================================================
+       2. ESTRUTURA — a altura extra cria a timeline de scrub; a Hero fica
+       sticky por um viewport, como nas experiências de produto da Apple.
+       ====================================================================== */
+    .hero-scroll-track {
+      position: relative;
+      height: 220svh;
+      min-height: 1100px;
+      background: var(--white);
+    }
+
+    .hero {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        radial-gradient(circle at 82% 20%, rgba(234, 199, 186, .22), transparent 27%),
+        linear-gradient(145deg, #fff 0%, #fdfaf4 62%, #fbf6ec 100%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Textura mínima do design system. Não requer request de imagem. */
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 7;
+      pointer-events: none;
+      opacity: .018;
+      background-image: url("data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PScwIDAgMTgwIDE4MCcgeG1sbnM9J2h0dHA6Ly93d3cub3JnLzIwMDAvc3ZnJz48ZmlsdGVyIGlkPSduJz48ZmVUdXJidWxlbmNlIHR5cGU9J2ZyYWN0YWxOb2lzZScgYmFzZUZyZXF1ZW5jeT0nLjg1JyBudW1PY3RhdmVzPSc0JyBzdGl0Y2hUaWxlcz0nc3RpdGNoJy8+PC9maWx0ZXI+PHJlY3Qgd2lkdGg9JzEwMCUnIGhlaWdodD0nMTAwJScgZmlsdGVyPSd1cmwoI24pJyBvcGFjaXR5PScuNicvPjwvc3ZnPg==");
+    }
+
+    .media-layer,
+    .media-fallback,
+    .hero-video,
+    .media-wash {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .media-layer { z-index: -3; overflow: hidden; background: var(--white); }
+
+    .media-fallback {
+      z-index: 0;
+      object-fit: cover;
+      object-position: 56% center;
+      transform: translate3d(var(--media-shift-x), 0, 0) scale(var(--media-scale));
+      transition: opacity 500ms ease;
+    }
+
+    .hero-video {
+      z-index: 1;
+      display: block;
+      object-fit: cover;
+      object-position: 56% center;
+      opacity: 0;
+      transform: translate3d(var(--media-shift-x), 0, 0) scale(var(--media-scale));
+      transition: opacity 600ms ease;
+      background: transparent;
+    }
+
+    html[data-video-state="ready"] .hero-video { opacity: 1; }
+    html[data-video-state="ready"] .media-fallback { opacity: 0; }
+
+    .media-wash {
+      z-index: 2;
+      pointer-events: none;
+      opacity: var(--media-wash-opacity);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.04) 0%, rgba(255,255,255,.05) 32%, rgba(255,255,255,.76) 52%, rgba(255,255,255,.98) 70%, #fff 100%),
+        linear-gradient(90deg, rgba(255,255,255,.88) 0%, rgba(255,255,255,.48) 62%, rgba(255,255,255,.10) 100%);
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 4;
+      width: min(100%, 1536px);
+      height: 100%;
+      margin: 0 auto;
+      padding: max(30px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+    }
+
+    /* ======================================================================
+       3. CONTEÚDO — mesma gramática do wireframe: label, título em três
+       linhas, centro vazado, texto e CTAs à esquerda.
+       ====================================================================== */
+    .hero-copy {
+      position: absolute;
+      z-index: 5;
+      left: 18px;
+      right: 18px;
+      bottom: max(28px, calc(env(safe-area-inset-bottom) + 16px));
+      opacity: var(--mobile-copy-opacity);
+      transform: translate3d(0, calc(var(--copy-shift) + var(--mobile-copy-exit)), 0);
+    }
+
+    .hero-title {
+      max-width: 9.5ch;
+      margin: 0;
+      color: var(--ink);
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(52px, 15.5vw, 82px);
+      font-weight: 600;
+      line-height: .78;
+      letter-spacing: -.055em;
+      text-wrap: balance;
+    }
+
+    .title-line { display: block; width: max-content; max-width: 100%; }
+
+    .title-line.outline {
+      margin: .09em 0 .08em .12em;
+      color: transparent;
+      font-style: italic;
+      font-weight: 400;
+      -webkit-text-stroke: 1.2px rgba(97, 131, 141, .42);
+      paint-order: stroke fill;
+      filter: drop-shadow(0 12px 28px rgba(97, 131, 141, .10));
+      position: relative;
+      transition: -webkit-text-stroke var(--dur-hover) ease;
+    }
+
+    /*
+      Preenchimento reutilizável por scroll: o JS atualiza `--outline-clip`.
+      O hover continua disponível e revela a palavra por completo.
+    */
+    .scroll-outline-fill {
+      --outline-clip: 100%;
+      position: relative;
+    }
+
+    .scroll-outline-fill::before {
+      content: attr(data-text);
+      position: absolute;
+      top: 0;
+      left: -.35em;
+      padding-left: .35em;
+      /* Folga para o avanço lateral de itálicos e swashes no último glifo. */
+      padding-right: .5em;
+      color: var(--outline-fill-color, var(--primary));
+      white-space: nowrap;
+      -webkit-text-stroke: 0;
+      pointer-events: none;
+      /* A caixa ampliada preserva swashes e descendentes itálicos, como o “g”. */
+      clip-path: inset(-.4em var(--outline-clip) -.5em 0);
+      transition: clip-path 90ms linear;
+    }
+
+    @media (hover: hover) {
+      .scroll-outline-fill:hover::before {
+        clip-path: inset(-.4em -.5em -.5em 0);
+        transition-duration: 900ms;
+        transition-timing-function: var(--ease-out-expo);
+      }
+    }
+
+    @supports not (-webkit-text-stroke: 1px #000) {
+      .title-line.outline { color: var(--primary); text-shadow: none; }
+    }
+
+    .hero-description {
+      max-width: 33em;
+      margin: 20px 0 0;
+      color: var(--ink-muted);
+      font-size: clamp(12px, 3.5vw, 15px);
+      font-weight: 300;
+      line-height: 1.58;
+      text-wrap: pretty;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn {
+      position: relative;
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      overflow: hidden;
+      padding: 0 22px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      font: 500 12px/1 "DM Sans", system-ui, sans-serif;
+      letter-spacing: .04em;
+      transition:
+        transform var(--dur-hover) var(--ease-out-expo),
+        color var(--dur-micro) ease,
+        background var(--dur-micro) ease,
+        border-color var(--dur-micro) ease,
+        box-shadow var(--dur-hover) ease;
+    }
+
+    .btn::after {
+      content: "";
+      position: absolute;
+      top: -70%;
+      left: -42%;
+      width: 24%;
+      height: 240%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent);
+      transform: rotate(20deg);
+      transition: left 750ms var(--ease-out-expo);
+    }
+
+    .btn:hover::after { left: 124%; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 12px 28px -16px rgba(97, 131, 141, .72);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 18px 32px -16px rgba(97, 131, 141, .78);
+    }
+
+    .btn-secondary {
+      border-color: rgba(226, 213, 203, .86);
+      background: rgba(255,255,255,.76);
+      color: var(--ink);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      background: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 18px 34px -24px rgba(56,53,49,.45);
+    }
+
+    .btn:active { transform: translateY(0) scale(.985); }
+
+    .arrow-down {
+      display: inline-block;
+      font-size: 15px;
+      transition: transform var(--dur-hover) var(--ease-out-expo);
+    }
+
+    .btn:hover .arrow-down { transform: translateY(3px); }
+
+    /* Mobile: pequeno bleed evita qualquer fresta branca por subpixel. */
+    @media (max-width: 699px) {
+      .media-fallback,
+      .hero-video {
+        left: -1px;
+        width: calc(100% + 2px);
+      }
+    }
+
+    /* Entrada CSS pura: a página continua legível mesmo sem JavaScript. */
+    .hero-title .title-line,
+    .hero-description,
+    .hero-actions {
+      animation: revealUp 900ms var(--ease-out-expo) both;
+    }
+
+    .hero-title .title-line:nth-child(1) { animation-delay: 80ms; }
+    .hero-title .title-line:nth-child(2) { animation-delay: 150ms; }
+    .hero-title .title-line:nth-child(3) { animation-delay: 220ms; }
+    .hero-description { animation-delay: 300ms; }
+    .hero-actions { animation-delay: 380ms; }
+
+    @keyframes revealUp {
+      from { opacity: 0; transform: translate3d(0, 24px, 0); filter: blur(8px); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+    }
+
+    /* Entrada compartilhada das seções internas — equivalente ao H2 da Sobre. */
+    .section-motion[data-motion-ready] .motion-reveal {
+      opacity: 0;
+      transform: translate3d(0, 32px, 0);
+      filter: blur(8px);
+      transition:
+        opacity 1100ms var(--ease-out-expo),
+        transform 1100ms var(--ease-out-expo),
+        filter 1100ms var(--ease-out-expo);
+      transition-delay: var(--motion-delay, 0ms);
+    }
+
+    .section-motion[data-motion-ready] .motion-reveal.is-visible {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+
+    .motion-delay-1 { --motion-delay: 90ms; }
+    .motion-delay-2 { --motion-delay: 180ms; }
+    .motion-delay-3 { --motion-delay: 270ms; }
+
+    /* ======================================================================
+       4. RESPONSIVIDADE — mobile-first; touch targets >= 48 px, tipografia
+       fluida e composição reorganizada sem duplicar conteúdo ou mídia.
+       ====================================================================== */
+    @media (min-width: 700px) {
+      :root { --media-shift-x: 16vw; }
+
+      .hero-scroll-track {
+        height: 190svh;
+        min-height: 980px;
+      }
+
+      .hero-inner {
+        padding: max(48px, env(safe-area-inset-top)) clamp(34px, 5vw, 74px) max(38px, env(safe-area-inset-bottom));
+      }
+
+      .hero-copy {
+        left: clamp(34px, 5vw, 74px);
+        right: auto;
+        bottom: clamp(50px, 7vh, 86px);
+        width: min(56vw, 680px);
+        opacity: 1;
+      }
+
+      .hero-title {
+        max-width: none;
+        font-size: clamp(74px, 9.2vw, 136px);
+        line-height: .73;
+      }
+
+      .hero-description { margin-top: clamp(24px, 4vh, 38px); }
+      .hero-actions { margin-top: clamp(22px, 3.6vh, 34px); gap: 12px; }
+      .btn { min-width: 148px; padding-inline: 26px; }
+
+      .media-fallback,
+      .hero-video { object-position: 62% center; }
+
+      .media-wash {
+        opacity: 1;
+        background:
+          linear-gradient(90deg, rgba(255,255,255,.98) 0%, rgba(255,255,255,.92) 30%, rgba(255,255,255,.48) 52%, rgba(255,255,255,.02) 78%, rgba(255,255,255,.20) 100%),
+          linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02) 62%, rgba(255,255,255,.28));
+      }
+    }
+
+    @media (min-width: 1120px) {
+      :root { --media-shift-x: 18vw; }
+
+      .hero-copy {
+        top: 50%;
+        bottom: auto;
+        width: min(46vw, 690px);
+        transform: translate3d(0, calc(-50% + var(--copy-shift)), 0);
+      }
+
+      .hero-title { font-size: clamp(92px, 8.2vw, 132px); }
+      .hero-description { max-width: 31em; font-size: 16px; }
+      .media-fallback, .hero-video { object-position: center; }
+    }
+
+    @media (max-height: 720px) and (max-width: 699px) {
+      .hero-title { font-size: clamp(48px, 14vw, 62px); }
+      .hero-description { margin-top: 15px; }
+      .hero-actions { margin-top: 15px; }
+    }
+
+    /* ======================================================================
+       5. SOBRE — retrato imersivo da artesã e do processo
+       ====================================================================== */
+    .artisan-section {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 88% 12%, rgba(234, 199, 186, .30), transparent 24%),
+        linear-gradient(145deg, #fff 0%, #fdfaf4 58%, #fbf6ec 100%);
+      border-top: 1px solid var(--border);
+    }
+
+    .artisan-section::before {
+      content: "ENCANTO";
+      position: absolute;
+      z-index: -1;
+      right: -.06em;
+      bottom: -.14em;
+      color: transparent;
+      font: 400 clamp(110px, 27vw, 390px)/.72 "Cormorant Garamond", Georgia, serif;
+      letter-spacing: -.07em;
+      -webkit-text-stroke: 1px rgba(97, 131, 141, .075);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .artisan-grid {
+      width: min(100%, 1536px);
+      margin: 0 auto;
+      padding: 0 18px clamp(76px, 16vw, 112px);
+      display: grid;
+      gap: clamp(44px, 11vw, 86px);
+    }
+
+    .artisan-visual {
+      position: relative;
+      height: clamp(500px, 68svh, 680px);
+      margin: 0 -18px;
+      overflow: visible;
+    }
+
+    .artisan-frame {
+      position: relative;
+      height: 100%;
+      overflow: hidden;
+      background: var(--cream-300);
+      border-radius: 0;
+      box-shadow: 0 34px 90px -48px rgba(56, 53, 49, .35);
+    }
+
+    .artisan-placeholder,
+    .artisan-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .artisan-photo {
+      display: block;
+      object-fit: cover;
+      object-position: center;
+      transform: scale(1.01);
+      transition: transform 900ms cubic-bezier(.33, 1, .68, 1), filter 900ms ease;
+    }
+
+    .artisan-frame:hover .artisan-photo { transform: scale(1.07); }
+
+    .artisan-placeholder {
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      color: var(--ink-muted);
+      text-align: center;
+      background:
+        linear-gradient(to right, rgba(97, 131, 141, .055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(97, 131, 141, .055) 1px, transparent 1px),
+        radial-gradient(circle at 28% 22%, rgba(234, 199, 186, .76), transparent 29%),
+        linear-gradient(145deg, #fdfaf4, #f5ede0);
+      background-size: 34px 34px, 34px 34px, auto, auto;
+    }
+
+    .artisan-placeholder::before {
+      content: "02";
+      position: absolute;
+      left: -.05em;
+      bottom: -.22em;
+      color: transparent;
+      font: 400 clamp(210px, 58vw, 410px)/1 "Cormorant Garamond", Georgia, serif;
+      letter-spacing: -.09em;
+      -webkit-text-stroke: 1px rgba(97, 131, 141, .18);
+    }
+
+    .artisan-placeholder-copy {
+      position: relative;
+      z-index: 2;
+      width: min(78%, 310px);
+      padding: 24px;
+      border: 1px solid rgba(255, 255, 255, .86);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, .68);
+      box-shadow: 0 24px 60px -36px rgba(56, 53, 49, .42);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+    }
+
+    .artisan-placeholder-mark {
+      width: 38px;
+      aspect-ratio: 1;
+      margin: 0 auto 14px;
+      border: 1px solid rgba(97, 131, 141, .30);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--primary);
+      font: 400 21px/1 "Cormorant Garamond", Georgia, serif;
+    }
+
+    .artisan-placeholder-copy strong {
+      display: block;
+      color: var(--ink);
+      font: 500 22px/1.05 "Cormorant Garamond", Georgia, serif;
+    }
+
+    .artisan-placeholder-copy span:last-child {
+      display: block;
+      margin-top: 8px;
+      font: 500 8px/1.6 "JetBrains Mono", ui-monospace, monospace;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .artisan-image-label {
+      position: absolute;
+      z-index: 3;
+      left: 18px;
+      top: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 13px;
+      border: 1px solid rgba(255, 255, 255, .76);
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, .72);
+      color: var(--ink-muted);
+      font: 500 8px/1 "JetBrains Mono", ui-monospace, monospace;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+
+    .artisan-image-label::before {
+      content: "";
+      width: 6px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 0 5px rgba(97, 131, 141, .12);
+    }
+
+    .artisan-caption {
+      position: absolute;
+      z-index: 3;
+      right: 0;
+      bottom: 26px;
+      max-width: 190px;
+      margin: 0;
+      padding: 16px 17px;
+      border: 1px solid rgba(255, 255, 255, .92);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, .82);
+      color: var(--ink-muted);
+      font-size: 11px;
+      line-height: 1.55;
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+    }
+
+    .artisan-caption strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--ink);
+      font: 500 18px/1 "Cormorant Garamond", Georgia, serif;
+    }
+
+    .artisan-content {
+      align-self: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .artisan-kicker {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin: 0 0 20px;
+      color: var(--label);
+      font: 500 9px/1 "JetBrains Mono", ui-monospace, monospace;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    .artisan-kicker::before { content: ""; width: 30px; height: 1px; background: var(--accent); }
+
+    .artisan-title {
+      max-width: 8.6ch;
+      margin: 0;
+      color: var(--ink);
+      font: 500 clamp(54px, 15vw, 82px)/.86 "Cormorant Garamond", Georgia, serif;
+      letter-spacing: -.055em;
+      text-wrap: balance;
+    }
+
+    .artisan-title em {
+      position: relative;
+      display: inline-block;
+      color: transparent;
+      font-weight: 400;
+      -webkit-text-stroke: 1.2px rgba(97, 131, 141, .46);
+      paint-order: stroke fill;
+      filter: drop-shadow(0 12px 28px rgba(97, 131, 141, .10));
+    }
+
+    @supports not (-webkit-text-stroke: 1px #000) {
+      .artisan-title em { color: var(--primary); text-shadow: none; }
+    }
+
+    .artisan-lead {
+      max-width: 38em;
+      margin: 28px 0 0;
+      color: var(--ink-muted);
+      font-size: clamp(15px, 4vw, 18px);
+      font-weight: 300;
+      line-height: 1.72;
+      text-wrap: pretty;
+    }
+
+    .artisan-process {
+      margin: 34px 0 0;
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--border);
+    }
+
+    .artisan-process li {
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      gap: 14px;
+      align-items: start;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .artisan-process-number {
+      color: var(--primary);
+      font: 500 9px/1.7 "JetBrains Mono", ui-monospace, monospace;
+      letter-spacing: .12em;
+    }
+
+    .artisan-process strong {
+      display: block;
+      color: var(--ink);
+      font: 500 18px/1.18 "Cormorant Garamond", Georgia, serif;
+    }
+
+    .artisan-process p {
+      margin: 5px 0 0;
+      color: var(--ink-muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .artisan-signature {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-top: 28px;
+      color: var(--ink-muted);
+      font: 500 8px/1.5 "JetBrains Mono", ui-monospace, monospace;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .artisan-signature::before {
+      content: "✦";
+      color: var(--accent);
+      font-size: 14px;
+    }
+
+    .artisan-section[data-motion-ready] .artisan-reveal {
+      opacity: 0;
+      transform: translate3d(0, 32px, 0);
+      filter: blur(8px);
+      transition:
+        opacity 1100ms var(--ease-out-expo),
+        transform 1100ms var(--ease-out-expo),
+        filter 1100ms var(--ease-out-expo);
+    }
+
+    .artisan-section[data-motion-ready] .artisan-reveal.is-visible {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+
+    .artisan-section[data-motion-ready] .artisan-reveal:nth-child(2) { transition-delay: 100ms; }
+    .artisan-section[data-motion-ready] .artisan-reveal:nth-child(3) { transition-delay: 190ms; }
+
+    @media (min-width: 700px) {
+      .artisan-grid {
+        grid-template-columns: minmax(0, .96fr) minmax(340px, 1.04fr);
+        align-items: stretch;
+        gap: clamp(34px, 5vw, 72px);
+        padding: clamp(72px, 9vw, 118px) clamp(34px, 5vw, 74px);
+      }
+
+      .artisan-visual { height: clamp(650px, 76svh, 820px); margin: 0; }
+      .artisan-frame { border-radius: 0 80px 80px 0; }
+      .artisan-title { font-size: clamp(64px, 7.6vw, 104px); }
+      .artisan-process p { font-size: 13px; }
+    }
+
+    @media (min-width: 1080px) {
+      .artisan-section { min-height: min(100svh, 960px); }
+
+      .artisan-grid {
+        width: 100%;
+        min-height: min(100svh, 960px);
+        grid-template-columns: minmax(0, 1.15fr) minmax(440px, .85fr);
+        gap: 0;
+        padding: 0;
+      }
+
+      .artisan-visual {
+        height: 100%;
+        min-height: 780px;
+        margin: 0;
+      }
+
+      .artisan-image-label { left: clamp(30px, 3vw, 52px); top: clamp(30px, 4vw, 56px); }
+      .artisan-caption { right: clamp(28px, 3vw, 50px); bottom: clamp(34px, 5vw, 68px); }
+
+      .artisan-content {
+        padding: clamp(70px, 8vw, 126px) clamp(44px, 7vw, 108px);
+      }
+
+      .artisan-title { font-size: clamp(72px, 6.6vw, 108px); }
+    }
+
+    /* ======================================================================
+       6. COMO FUNCIONA — cards sticky empilhados em todas as telas
+       ====================================================================== */
+    .how-section {
+      position: relative;
+      isolation: isolate;
+      overflow: clip;
+      padding: clamp(76px, 14vw, 118px) 18px clamp(96px, 18vw, 150px);
+      background: var(--ink);
+      color: var(--ivory);
+      border-top: 1px solid rgba(226, 213, 203, .18);
+    }
+
+    .how-section::before {
+      content: "03";
+      position: absolute;
+      z-index: -1;
+      right: -.08em;
+      top: -.12em;
+      color: transparent;
+      font: 400 clamp(180px, 50vw, 620px)/1 "Cormorant Garamond", Georgia, serif;
+      letter-spacing: -.09em;
+      -webkit-text-stroke: 1px rgba(245, 237, 224, .055);
+      pointer-events: none;
+    }
+
+    .how-grid {
+      width: min(100%, 1440px);
+      margin-inline: auto;
+      display: grid;
+      gap: clamp(54px, 11vw, 96px);
+      align-items: start;
+    }
+
+    .how-heading { max-width: 620px; }
+
+    .how-kicker {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin: 0 0 24px;
+      color: var(--accent);
+      font: 500 9px/1 "JetBrains Mono", ui-monospace, monospace;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    .how-kicker::before {
+      content: "";
+      width: 30px;
+      height: 1px;
+      background: currentColor;
+    }
+
+    .how-title {
+      max-width: 9.2ch;
+      margin: 0;
+      color: var(--ivory);
+      font: 500 clamp(55px, 14vw, 84px)/.88 "Cormorant Garamond", Georgia, serif;
+      letter-spacing: -.055em;
+      text-wrap: balance;
+    }
+
+    .how-title em {
+      --outline-fill-color: var(--accent);
+      display: inline-block;
+      color: transparent;
+      font-weight: 400;
+      -webkit-text-stroke: 1.2px rgba(234, 199, 186, .58);
+      paint-order: stroke fill;
+    }
+
+    @supports not (-webkit-text-stroke: 1px #000) {
+      .how-title em { color: var(--accent); }
+    }
+
+    .how-stack {
+      margin: 0;
+      padding: 0 0 10svh;
+      list-style: none;
+    }
+
+    .how-card {
+      --stack-offset: 0px;
+      --card-bg: var(--ivory);
+      position: sticky;
+      top: calc(16px + var(--stack-offset));
+      z-index: 1;
+      width: 100%;
+      height: clamp(420px, 58svh, 520px);
+      margin: 0 0 52px;
+      padding: 26px clamp(26px, 7vw, 42px) clamp(30px, 8vw, 48px);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 0;
+      border: 1px solid rgba(226, 213, 203, .88);
+      border-radius: var(--radius-xl);
+      background: var(--card-bg);
+      color: var(--ink);
+      box-shadow:
+        0 -12px 30px -24px rgba(56, 53, 49, .32),
+        var(--shadow-lift);
+    }
+
+    .how-card:nth-child(2) {
+      --stack-offset: 48px;
+      z-index: 2;
+    }
+
+    .how-card:nth-child(3) {
+      --stack-offset: 96px;
+      z-index: 3;
+    }
+
+    .how-card:nth-child(4) {
+      --stack-offset: 144px;
+      z-index: 4;
+      margin-bottom: 0;
+    }
+
+    .how-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .how-card-label,
+    .how-card-name {
+      font: 500 9px/1 "JetBrains Mono", ui-monospace, monospace;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .how-card-label { color: var(--label); }
+
+    .how-card-name {
+      padding: 8px 11px;
+      border: 1px solid currentColor;
+      border-radius: var(--radius-pill);
+      color: var(--ink-muted);
+      letter-spacing: .10em;
+    }
+
+    .how-card-body { margin-top: clamp(54px, 8vw, 72px); }
+
+    .how-card-title {
+      max-width: 24ch;
+      margin: 0;
+      color: inherit;
+      font: 600 clamp(26px, 7vw, 30px)/1.14 "Cormorant Garamond", Georgia, serif;
+      letter-spacing: -.02em;
+      text-wrap: balance;
+    }
+
+    .how-card-description {
+      max-width: 34em;
+      margin: 18px 0 0;
+      color: var(--ink-muted);
+      font-size: clamp(14px, 3.8vw, 17px);
+      font-weight: 300;
+      line-height: 1.65;
+      text-wrap: pretty;
+    }
+
+    /* Mobile: cards mais compactos, sem o grande vazio abaixo do conteúdo. */
+    @media (max-width: 899px) {
+      .how-card {
+        height: clamp(360px, 46svh, 400px);
+        padding-bottom: clamp(22px, 5vw, 30px);
+      }
+
+      .how-card-body { margin-top: clamp(38px, 7vw, 52px); }
+    }
+
+    /* Mantém espaço suficiente para o passo com mais texto em telas estreitas. */
+    @media (max-width: 380px) {
+      .how-card { height: 410px; }
+    }
+
+    @media (min-width: 900px) {
+      .how-section {
+        padding: clamp(110px, 10vw, 160px) clamp(34px, 5vw, 74px) clamp(130px, 13vw, 210px);
+      }
+
+      .how-grid {
+        width: min(100%, 1320px);
+        grid-template-columns: minmax(300px, 560px) minmax(420px, 620px);
+        justify-content: space-between;
+        gap: clamp(48px, 6vw, 96px);
+      }
+
+      .how-heading {
+        position: sticky;
+        top: clamp(54px, 8vh, 92px);
+      }
+
+      .how-title { font-size: clamp(76px, 6.8vw, 112px); }
+      .how-stack { padding-bottom: 8svh; }
+
+      .how-card {
+        top: calc(clamp(34px, 6vh, 68px) + var(--stack-offset));
+        height: clamp(420px, 52svh, 500px);
+        margin-bottom: 52px;
+        padding: 30px clamp(36px, 4vw, 58px) clamp(38px, 5vw, 64px);
+        border-radius: var(--radius-xl);
+      }
+
+      .how-card:nth-child(2) { --stack-offset: 52px; }
+      .how-card:nth-child(3) { --stack-offset: 104px; }
+      .how-card:nth-child(4) { --stack-offset: 156px; margin-bottom: 0; }
+      .how-card-title { font-size: 36px; }
+    }
+
+    /* ======================================================================
+       7. PRODUTOS — vitrine editorial com estrutura de e-commerce
+       ====================================================================== */
+    .products-section {
+      position: relative;
+      overflow: clip;
+      padding: clamp(82px, 14vw, 126px) 18px clamp(96px, 16vw, 150px);
+      border-top: 1px solid var(--border);
+      background: var(--white);
+      color: var(--ink);
+    }
+
+    .products-layout {
+      width: min(100%, 1540px);
+      margin-inline: auto;
+      display: grid;
+      gap: clamp(36px, 5vw, 54px);
+      align-items: start;
+    }
+
+    .products-heading {
+      width: min(100%, 1380px);
+      margin-inline: auto;
+      text-align: center;
+    }
+
+    .products-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      margin: 0 0 24px;
+      color: var(--label);
+      font: 500 9px/1 "JetBrains Mono", ui-monospace, monospace;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    .products-kicker::before {
+      content: "";
+      width: 30px;
+      height: 1px;
+      background: currentColor;
+    }
+
+    .products-title {
+      max-width: none;
+      margin: 0 auto;
+      color: var(--ink);
+      font: 500 clamp(54px, 13vw, 82px)/.9 "Cormorant Garamond", Georgia, serif;
+      letter-spacing: -.055em;
+      text-wrap: balance;
+    }
+
+    .products-title em {
+      --outline-fill-color: var(--primary);
+      display: inline-block;
+      color: transparent;
+      font-weight: 400;
+      -webkit-text-stroke: 1.2px rgba(97, 131, 141, .58);
+      paint-order: stroke fill;
+    }
+
+    @supports not (-webkit-text-stroke: 1px #000) {
+      .products-title em { color: var(--primary); }
+    }
+
+    .products-subtitle {
+      max-width: 39em;
+      margin: clamp(24px, 5vw, 38px) auto 0;
+      color: var(--ink-muted);
+      font-size: clamp(15px, 3.8vw, 17px);
+      font-weight: 300;
+      line-height: 1.72;
+      text-wrap: pretty;
+    }
+
+    .products-content { min-width: 0; }
+
+    .products-filter-shell {
+      position: relative;
+      min-width: 0;
+      margin: 0 0 clamp(28px, 5vw, 42px);
+    }
+
+    .products-filter {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      padding: 3px 3px 12px;
+      overflow-x: auto;
+      overscroll-behavior-inline: contain;
+      scroll-snap-type: inline proximity;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .products-filter::-webkit-scrollbar { display: none; }
+
+    .products-filter-button {
+      flex: 0 0 auto;
+      min-height: 48px;
+      padding: 0 clamp(18px, 5vw, 24px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      background: var(--white);
+      color: var(--ink-muted);
+      font: 500 13px/1 "DM Sans", system-ui, sans-serif;
+      white-space: nowrap;
+      cursor: pointer;
+      scroll-snap-align: start;
+      transition:
+        color var(--dur-micro) ease,
+        background var(--dur-micro) ease,
+        border-color var(--dur-micro) ease,
+        transform var(--dur-hover) var(--ease-out-expo),
+        box-shadow var(--dur-hover) var(--ease-out-expo);
+    }
+
+    .products-filter-button:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .products-filter-button[data-category="todos"][aria-pressed="false"] {
+      background: var(--serene-100);
+    }
+
+    .products-filter-button[aria-pressed="true"] {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: var(--white);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .products-filter-button[aria-pressed="true"]:hover {
+      background: var(--primary-hover);
+      color: var(--white);
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+
+    .product-placeholder-media {
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        repeating-linear-gradient(
+          45deg,
+          var(--ivory),
+          var(--ivory) 12px,
+          var(--pearl) 12px,
+          var(--pearl) 24px
+        );
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    .product-placeholder-media span {
+      min-height: 48px;
+      padding: 0 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, .76);
+      font: 500 9px/1 "JetBrains Mono", ui-monospace, monospace;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .product-filter-enter {
+      animation: revealUp 720ms var(--ease-out-expo) both;
+      animation-delay: calc(var(--filter-index, 0) * 70ms);
+    }
+
+    .product-card {
+      min-width: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--white);
+      box-shadow: none;
+      transition:
+        transform var(--dur-hover) var(--ease-out-expo),
+        border-color var(--dur-micro) ease,
+        box-shadow var(--dur-hover) var(--ease-out-expo);
+    }
+
+    .product-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(97, 131, 141, .28);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .section-motion[data-motion-ready] .product-card.motion-reveal.is-visible:hover {
+      transform: translateY(-6px);
+    }
+
+    .product-card-media {
+      position: relative;
+      aspect-ratio: 1;
+      margin: 0;
+      overflow: hidden;
+      background: var(--pearl);
+    }
+
+    .product-card-media img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      transform: scale(1.002);
+      transition: transform 900ms var(--ease-soft);
+    }
+
+    .product-card:hover .product-card-media img { transform: scale(1.055); }
+
+    .product-card-body {
+      flex: 1;
+      padding: clamp(20px, 5vw, 26px);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .product-card-category {
+      margin: 0 0 12px;
+      color: var(--label);
+      font: 500 9px/1 "JetBrains Mono", ui-monospace, monospace;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .product-card-title {
+      margin: 0;
+      color: var(--ink);
+      font: 600 clamp(24px, 6.5vw, 29px)/1.02 "Cormorant Garamond", Georgia, serif;
+      letter-spacing: -.025em;
+      text-wrap: balance;
+    }
+
+    .product-card-description {
+      margin: 14px 0 24px;
+      color: var(--ink-muted);
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 1.62;
+      text-wrap: pretty;
+    }
+
+    .product-card-action {
+      width: 100%;
+      margin-top: auto;
+      border-color: var(--primary);
+      color: var(--primary);
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .product-card-action:hover {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: var(--white);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .product-card-action span,
+    .products-catalog-button span {
+      transition: transform var(--dur-hover) var(--ease-out-expo);
+    }
+
+    .product-card-action:hover span,
+    .products-catalog-button:hover span { transform: translateX(4px); }
+
+    .products-footer {
+      margin-top: clamp(38px, 7vw, 58px);
+      display: flex;
+      justify-content: center;
+    }
+
+    .products-catalog-button { min-width: min(100%, 250px); }
+
+    @media (min-width: 560px) {
+      .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (min-width: 900px) {
+      .products-filter {
+        justify-content: center;
+        flex-wrap: wrap;
+        overflow: visible;
+        padding: 3px;
+      }
+
+      .products-filter-button { padding-inline: 22px; }
+    }
+
+    @media (min-width: 1160px) {
+      .products-section {
+        padding: clamp(118px, 10vw, 164px) clamp(34px, 4.5vw, 74px) clamp(130px, 12vw, 190px);
+      }
+
+      .products-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: clamp(38px, 3vw, 52px);
+      }
+
+      .products-heading {
+        position: relative;
+        top: auto;
+      }
+
+      .products-title { font-size: clamp(68px, 5.5vw, 92px); }
+      .products-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 1.35vw, 24px); }
+      .product-card-body { padding: clamp(18px, 1.6vw, 26px); }
+      .product-card-title { font-size: clamp(22px, 1.7vw, 28px); }
+      .product-card-description { font-size: clamp(12px, .9vw, 14px); }
+    }
+
+    /* ======================================================================
+       8. FAQ — accordion semântico, acessível e progressivamente aprimorado
+       ====================================================================== */
+    .faq-section {
+      position: relative;
+      overflow: clip;
+      padding: clamp(84px, 14vw, 126px) 18px clamp(100px, 18vw, 158px);
+      border-top: 1px solid var(--border);
+      background: var(--ivory);
+      color: var(--ink);
+    }
+
+    .faq-layout {
+      width: min(100%, 1320px);
+      margin-inline: auto;
+      display: grid;
+      gap: clamp(54px, 10vw, 94px);
+      align-items: start;
+    }
+
+    .faq-heading { max-width: 620px; }
+
+    .faq-kicker {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin: 0 0 24px;
+      color: var(--label);
+      font: 500 9px/1 "JetBrains Mono", ui-monospace, monospace;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    .faq-kicker::before {
+      content: "";
+      width: 30px;
+      height: 1px;
+      background: currentColor;
+    }
+
+    .faq-title {
+      max-width: 9.5ch;
+      margin: 0;
+      color: var(--ink);
+      font: 500 clamp(54px, 13vw, 82px)/.9 "Cormorant Garamond", Georgia, serif;
+      letter-spacing: -.055em;
+      text-wrap: balance;
+    }
+
+    .faq-title em {
+      --outline-fill-color: var(--primary);
+      display: inline-block;
+      color: transparent;
+      font-weight: 400;
+      -webkit-text-stroke: 1.2px rgba(97, 131, 141, .58);
+      paint-order: stroke fill;
+    }
+
+    @supports not (-webkit-text-stroke: 1px #000) {
+      .faq-title em { color: var(--primary); }
+    }
+
+    .faq-intro {
+      max-width: 36em;
+      margin: clamp(24px, 5vw, 36px) 0 0;
+      color: var(--ink-muted);
+      font-size: clamp(15px, 3.8vw, 17px);
+      font-weight: 300;
+      line-height: 1.72;
+      text-wrap: pretty;
+    }
+
+    .faq-list {
+      min-width: 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+      transition: border-color var(--dur-micro) ease;
+    }
+
+    .faq-item:hover,
+    .faq-item[open] { border-color: rgba(97, 131, 141, .38); }
+
+    .faq-question {
+      min-height: 78px;
+      padding: 20px 0;
+      display: grid;
+      grid-template-columns: 30px minmax(0, 1fr) 42px;
+      align-items: center;
+      gap: 14px;
+      color: var(--ink);
+      cursor: pointer;
+      list-style: none;
+      transition: color var(--dur-micro) ease;
+    }
+
+    .faq-question::-webkit-details-marker { display: none; }
+    .faq-question::marker { content: ""; }
+
+    .faq-question:hover,
+    .faq-item[open] .faq-question { color: var(--primary); }
+
+    .faq-number {
+      color: var(--label);
+      font: 500 9px/1 "JetBrains Mono", ui-monospace, monospace;
+      letter-spacing: .14em;
+    }
+
+    .faq-question-text {
+      font: 600 clamp(23px, 6vw, 29px)/1.08 "Cormorant Garamond", Georgia, serif;
+      letter-spacing: -.02em;
+      text-wrap: pretty;
+    }
+
+    .faq-icon {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      justify-self: end;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      color: var(--primary);
+      transition:
+        transform var(--dur-hover) var(--ease-out-expo),
+        border-color var(--dur-micro) ease,
+        background var(--dur-micro) ease;
+    }
+
+    .faq-icon::before,
+    .faq-icon::after {
+      content: "";
+      position: absolute;
+      width: 13px;
+      height: 1px;
+      border-radius: 999px;
+      background: currentColor;
+    }
+
+    .faq-icon::after { transform: rotate(90deg); }
+
+    .faq-item[open] .faq-icon {
+      transform: rotate(45deg);
+      border-color: var(--primary);
+      background: var(--serene-50);
+    }
+
+    .faq-item.is-closing .faq-question { color: var(--ink); }
+
+    .faq-item.is-closing .faq-icon {
+      transform: rotate(0);
+      border-color: var(--border);
+      background: transparent;
+    }
+
+    .faq-item.is-animating { will-change: height; }
+
+    .faq-answer {
+      padding: 0 56px 26px 44px;
+      color: var(--ink-muted);
+      animation: faq-answer-in 520ms var(--ease-out-expo) both;
+    }
+
+    .faq-list[data-animated] .faq-answer { animation: none; }
+
+    .faq-answer p {
+      max-width: 48em;
+      margin: 0;
+      font-size: clamp(14px, 3.8vw, 16px);
+      font-weight: 300;
+      line-height: 1.72;
+      text-wrap: pretty;
+    }
+
+    @keyframes faq-answer-in {
+      from { opacity: 0; transform: translate3d(0, -8px, 0); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @media (min-width: 900px) {
+      .faq-section {
+        padding: clamp(112px, 10vw, 158px) clamp(34px, 5vw, 74px) clamp(130px, 13vw, 196px);
+      }
+
+      .faq-layout {
+        grid-template-columns: minmax(300px, 500px) minmax(420px, 680px);
+        justify-content: space-between;
+        gap: clamp(52px, 7vw, 110px);
+      }
+
+      .faq-heading {
+        position: sticky;
+        top: clamp(54px, 8vh, 92px);
+      }
+
+      .faq-title { font-size: clamp(70px, 6.2vw, 98px); }
+      .faq-question { min-height: 88px; padding-block: 24px; }
+      .faq-question-text { font-size: clamp(25px, 2.2vw, 32px); }
+    }
+
+    /* ======================================================================
+       8. RODAPÉ — adapta o fechamento editorial do Design System V3.
+       O lettering de fundo é apenas decorativo; todo o conteúdo funcional
+       permanece em primeiro plano, com contraste e navegação por teclado.
+       ====================================================================== */
+    .site-footer {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding: clamp(68px, 9vw, 118px) 20px calc(26px + env(safe-area-inset-bottom));
+      color: var(--white);
+      background: linear-gradient(150deg, var(--brand-charcoal) 0%, #45423c 100%);
+    }
+
+    .site-footer::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      opacity: .075;
+      background-image:
+        linear-gradient(rgba(255,255,255,.16) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.16) 1px, transparent 1px);
+      background-size: 68px 68px;
+      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 82%, transparent);
+      mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 82%, transparent);
+    }
+
+    .site-footer::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: -220px;
+      right: -180px;
+      width: min(620px, 88vw);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: .38;
+      background: radial-gradient(circle, rgba(234,199,186,.22), transparent 68%);
+    }
+
+    .footer-shell {
+      position: relative;
+      z-index: 2;
+      width: min(100%, 1440px);
+      margin-inline: auto;
+    }
+
+    .footer-intro {
+      max-width: 780px;
+      padding-bottom: clamp(42px, 6vw, 76px);
+    }
+
+    .footer-kicker,
+    .footer-column-title {
+      margin: 0;
+      color: var(--accent);
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 10px;
+      font-weight: 500;
+      line-height: 1.4;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    .footer-kicker {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .footer-kicker::before {
+      content: "";
+      width: 34px;
+      height: 1px;
+      flex: 0 0 auto;
+      background: currentColor;
+    }
+
+    .footer-statement {
+      max-width: 10.8em;
+      margin: 0;
+      color: var(--white);
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(44px, 8.7vw, 104px);
+      font-weight: 400;
+      line-height: .9;
+      letter-spacing: -.052em;
+      text-wrap: balance;
+    }
+
+    .footer-statement em {
+      --outline-fill-color: var(--accent);
+      display: inline-block;
+      color: transparent;
+      font-weight: 400;
+      -webkit-text-stroke: 1.2px rgba(234,199,186,.52);
+      paint-order: stroke fill;
+    }
+
+    @supports not (-webkit-text-stroke: 1px #000) {
+      .footer-statement em { color: var(--accent); }
+    }
+
+    .footer-directory {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 38px clamp(18px, 5vw, 28px);
+      padding-block: clamp(40px, 5.5vw, 68px);
+      border-top: 1px solid rgba(255,255,255,.14);
+      border-bottom: 1px solid rgba(255,255,255,.14);
+    }
+
+    .footer-brand {
+      grid-column: 1 / -1;
+      max-width: 410px;
+    }
+
+    .footer-contact { grid-column: 1; grid-row: 2; }
+    .footer-navigation { grid-column: 2; grid-row: 2; }
+    .footer-institutional { grid-column: 1; grid-row: 3; }
+
+    .footer-logo {
+      display: inline-flex;
+      width: clamp(172px, 46vw, 218px);
+      margin-bottom: 18px;
+      align-items: center;
+      transition:
+        opacity var(--dur-micro) ease,
+        transform var(--dur-hover) var(--ease-out-expo);
+    }
+
+    .footer-logo:hover,
+    .footer-logo:focus-visible {
+      opacity: .9;
+      transform: translate3d(0, -3px, 0);
+    }
+
+    .footer-logo img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .footer-contact-list,
+    .footer-link-list {
+      margin: 0;
+      color: rgba(255,255,255,.66);
+      font-size: 13px;
+      font-weight: 300;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    .footer-column-title { margin-bottom: 17px; color: rgba(255,255,255,.48); }
+
+    .footer-contact-list {
+      display: grid;
+      gap: 8px;
+      padding: 0;
+      font-style: normal;
+      list-style: none;
+    }
+
+    .footer-link-list {
+      display: grid;
+      gap: 8px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .footer-link {
+      position: relative;
+      display: inline-flex;
+      width: fit-content;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255,255,255,.72);
+      transition:
+        color var(--dur-micro) ease,
+        transform var(--dur-hover) var(--ease-out-expo);
+    }
+
+    .footer-cookie-button {
+      border: 0;
+      padding: 0;
+      color: inherit;
+      background: transparent;
+      cursor: pointer;
+      font: inherit;
+      text-align: left;
+    }
+
+    .footer-link::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 1px;
+      left: 0;
+      height: 1px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform var(--dur-hover) var(--ease-out-expo);
+    }
+
+    .footer-link:hover,
+    .footer-link:focus-visible {
+      color: var(--white);
+      transform: translate3d(4px, 0, 0);
+    }
+
+    .footer-link:hover::after,
+    .footer-link:focus-visible::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+
+    .footer-bottom {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding-top: 26px;
+      color: rgba(255,255,255,.48);
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 9px;
+      font-weight: 500;
+      line-height: 1.7;
+      letter-spacing: .13em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .footer-bottom-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 22px;
+    }
+
+    .footer-bottom a {
+      color: rgba(255,255,255,.62);
+      transition: color var(--dur-micro) ease;
+    }
+
+    .footer-bottom a:hover,
+    .footer-bottom a:focus-visible { color: var(--accent); }
+
+    .footer-bottom .footer-developer-link:hover,
+    .footer-bottom .footer-developer-link:focus-visible { color: #0092f2; }
+
+    .footer-wordmark {
+      position: absolute;
+      z-index: 0;
+      right: 0;
+      bottom: -2.5vw;
+      left: 0;
+      overflow: hidden;
+      pointer-events: none;
+      opacity: .12;
+    }
+
+    .footer-wordmark-track {
+      display: flex;
+      width: max-content;
+      will-change: transform;
+      animation: footer-wordmark-marquee 34s linear infinite;
+    }
+
+    .footer-wordmark-copy {
+      display: block;
+      flex: 0 0 auto;
+      padding-right: .24em;
+      color: transparent;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(96px, 15.5vw, 300px);
+      font-weight: 500;
+      line-height: .72;
+      letter-spacing: -.055em;
+      white-space: nowrap;
+      -webkit-text-stroke: 1px rgba(255,255,255,.8);
+    }
+
+    @keyframes footer-wordmark-marquee {
+      to { transform: translate3d(-50%, 0, 0); }
+    }
+
+    .whatsapp-fab {
+      position: fixed;
+      z-index: 45;
+      right: max(18px, env(safe-area-inset-right));
+      bottom: max(18px, env(safe-area-inset-bottom));
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.44);
+      border-radius: 50%;
+      color: var(--white);
+      background: var(--primary);
+      box-shadow:
+        0 18px 42px -12px rgba(56,53,49,.38),
+        inset 0 1px 0 rgba(255,255,255,.24);
+      transition:
+        color var(--dur-micro) ease,
+        background var(--dur-micro) ease,
+        transform var(--dur-hover) var(--ease-out-expo),
+        box-shadow var(--dur-hover) var(--ease-out-expo);
+    }
+
+    .whatsapp-fab svg {
+      width: 23px;
+      height: 23px;
+      display: block;
+      fill: currentColor;
+    }
+
+    .whatsapp-fab:hover,
+    .whatsapp-fab:focus-visible {
+      color: #fff;
+      background: #25d366;
+      box-shadow:
+        0 22px 48px -12px rgba(37,211,102,.38),
+        inset 0 1px 0 rgba(255,255,255,.34);
+      transform: translate3d(0, -4px, 0);
+    }
+
+    .whatsapp-fab:active { transform: translate3d(0, 0, 0) scale(.96); }
+
+    @media (min-width: 600px) {
+      .site-footer { padding-inline: clamp(28px, 5vw, 70px); }
+
+      .footer-directory {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .footer-brand { grid-column: 1 / -1; }
+
+      .footer-bottom {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        text-align: left;
+      }
+
+      .footer-bottom-links { justify-content: flex-end; }
+
+      .whatsapp-fab {
+        right: max(26px, env(safe-area-inset-right));
+        bottom: max(26px, env(safe-area-inset-bottom));
+        width: 58px;
+        height: 58px;
+      }
+    }
+
+    @media (min-width: 1000px) {
+      .footer-directory {
+        grid-template-columns: minmax(300px, 1.5fr) repeat(3, minmax(150px, .72fr));
+        gap: clamp(36px, 5vw, 78px);
+      }
+
+      .footer-brand,
+      .footer-contact,
+      .footer-navigation,
+      .footer-institutional {
+        grid-column: auto;
+        grid-row: auto;
+      }
+    }
+
+    @supports not (position: sticky) {
+      .how-heading,
+      .faq-heading,
+      .how-card { position: relative; top: auto; }
+      .how-card { margin-bottom: 24px; }
+    }
+
+    /* Motion e dados reduzidos: experiência estática, legível e leve. */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+      .artisan-section[data-motion-ready] .artisan-reveal,
+      .section-motion[data-motion-ready] .motion-reveal {
+        opacity: 1;
+        transform: none;
+        filter: none;
+      }
+      .footer-wordmark-track {
+        animation: none;
+        transform: translate3d(-8%, 0, 0);
+      }
+    }
+
+    @media (prefers-contrast: more) {
+      .media-wash { background: rgba(255,255,255,.78); }
+      .title-line.outline,
+      .artisan-title em,
+      .how-title em,
+      .products-title em,
+      .faq-title em,
+      .footer-statement em { -webkit-text-stroke-width: 2px; }
+      .hero-description { color: var(--ink); }
+    }
+
+    @media (forced-colors: active) {
+      .media-layer { display: none; }
+      .title-line.outline,
+      .artisan-title em,
+      .how-title em,
+      .products-title em,
+      .faq-title em,
+      .footer-statement em { color: CanvasText; -webkit-text-stroke: 0; }
+    }
+  </style>
+
+  <!-- Preferências persistidas por 12 meses; Clarity só carrega após aceite. -->
+  <script defer src="assets/cookie-consent.js"></script>
+  <script defer src="assets/smooth-scroll.js"></script>
+
+  <!--
+    O scrub do vídeo permanece independente de bibliotecas. Estratégias:
+    - mídia anexada apenas quando a Hero se aproxima do viewport;
+    - modo economia de dados e reduced-motion mantêm o poster estático;
+    - listener passivo + um único requestAnimationFrame por frame;
+    - atualizações de currentTime ignoram deltas imperceptíveis para evitar seeks;
+    - erros de rede/decodificação restauram automaticamente o fallback.
+  -->
+  <script defer>
+    (() => {
+      'use strict';
+
+      const onReady = () => {
+        const root = document.documentElement;
+        const track = document.querySelector('[data-hero-track]');
+        const video = document.querySelector('[data-scrub-video]');
+        const copy = document.querySelector('.hero-copy');
+        const scrollFillWords = document.querySelectorAll('[data-scroll-outline]');
+        const currentYear = document.querySelector('[data-current-year]');
+        const siteHeader = document.querySelector('[data-site-header]');
+        const menuToggle = document.querySelector('[data-menu-toggle]');
+        const headerNav = document.querySelector('[data-header-nav]');
+        const heroExploreButton = document.querySelector('[data-hero-explore]');
+
+        /*
+          O CTA percorre a timeline inteira da Hero em vez de saltar a âncora.
+          Como o vídeo é sincronizado ao scroll, ele avança naturalmente até o
+          último frame antes de a seção Sobre assumir o viewport.
+        */
+        if (heroExploreButton) {
+          const targetSelector = heroExploreButton.getAttribute('href');
+          const exploreTarget = targetSelector ? document.querySelector(targetSelector) : null;
+
+          if (exploreTarget) {
+            heroExploreButton.addEventListener('click', (event) => {
+              event.preventDefault();
+              event.stopPropagation();
+
+              if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                exploreTarget.scrollIntoView({ behavior: 'auto', block: 'start' });
+                return;
+              }
+
+              const from = Math.max(0, window.scrollY);
+              const targetTop = from + exploreTarget.getBoundingClientRect().top;
+              const distance = targetTop - from;
+              if (Math.abs(distance) < 2) return;
+
+              const fullJourney = Math.max(innerHeight, targetTop);
+              const duration = Math.min(3.25, Math.max(1.35, Math.abs(distance) / fullJourney * 3.25));
+              const request = { target: exploreTarget, duration, handled: false };
+
+              dispatchEvent(new CustomEvent('encantos:scroll-to', { detail: request }));
+              if (request.handled) return;
+
+              /* Fallback sem CDN: animação nativa com duração controlada. */
+              const startedAt = performance.now();
+              let animationFrame = 0;
+              let cancelled = false;
+
+              const cancelAnimation = () => {
+                cancelled = true;
+                if (animationFrame) cancelAnimationFrame(animationFrame);
+                removeEventListener('wheel', cancelAnimation);
+                removeEventListener('touchstart', cancelAnimation);
+                removeEventListener('keydown', cancelAnimation);
+              };
+
+              const step = (now) => {
+                if (cancelled) return;
+                const progress = Math.min(1, (now - startedAt) / (duration * 1000));
+                const eased = progress < .5
+                  ? 4 * progress * progress * progress
+                  : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+
+                window.scrollTo({ top: from + distance * eased, left: 0, behavior: 'auto' });
+
+                if (progress < 1) {
+                  animationFrame = requestAnimationFrame(step);
+                } else {
+                  removeEventListener('wheel', cancelAnimation);
+                  removeEventListener('touchstart', cancelAnimation);
+                  removeEventListener('keydown', cancelAnimation);
+                }
+              };
+
+              addEventListener('wheel', cancelAnimation, { passive: true, once: true });
+              addEventListener('touchstart', cancelAnimation, { passive: true, once: true });
+              addEventListener('keydown', cancelAnimation, { once: true });
+              animationFrame = requestAnimationFrame(step);
+            });
+          }
+        }
+
+        /*
+          Header inteligente: desce junto com a interface ao rolar para baixo
+          e reaparece após um pequeno movimento para cima. A distância
+          acumulada evita oscilações causadas por trackpads e pelo touch.
+        */
+        if (siteHeader) {
+          let lastScrollY = Math.max(0, window.scrollY);
+          let lastDirection = 0;
+          let directionTravel = 0;
+          let headerFramePending = false;
+          const desktopNav = matchMedia('(min-width: 900px)');
+
+          const menuIsOpen = () => siteHeader.classList.contains('is-menu-open');
+
+          const setMenuState = (open, returnFocus = false) => {
+            siteHeader.classList.toggle('is-menu-open', open);
+            siteHeader.classList.remove('is-hidden');
+            if (menuToggle) {
+              menuToggle.setAttribute('aria-expanded', String(open));
+              menuToggle.setAttribute(
+                'aria-label',
+                open ? 'Fechar menu de navegação' : 'Abrir menu de navegação'
+              );
+            }
+            if (headerNav) headerNav.setAttribute('aria-hidden', String(!open && !desktopNav.matches));
+            if (returnFocus && menuToggle) menuToggle.focus();
+          };
+
+          const updateHeader = () => {
+            headerFramePending = false;
+            const currentScrollY = Math.max(0, window.scrollY);
+            const delta = currentScrollY - lastScrollY;
+            const direction = delta > 0 ? 1 : delta < 0 ? -1 : 0;
+
+            siteHeader.classList.toggle('is-scrolled', currentScrollY > 10);
+
+            if (currentScrollY <= 12 || menuIsOpen()) {
+              siteHeader.classList.remove('is-hidden');
+              directionTravel = 0;
+            } else if (direction) {
+              if (direction !== lastDirection) directionTravel = 0;
+              directionTravel += Math.abs(delta);
+
+              if (direction > 0 && currentScrollY > 96 && directionTravel >= 18) {
+                siteHeader.classList.add('is-hidden');
+                directionTravel = 0;
+              } else if (direction < 0 && directionTravel >= 8) {
+                siteHeader.classList.remove('is-hidden');
+                directionTravel = 0;
+              }
+
+              lastDirection = direction;
+            }
+
+            lastScrollY = currentScrollY;
+          };
+
+          const requestHeaderUpdate = () => {
+            if (headerFramePending) return;
+            headerFramePending = true;
+            requestAnimationFrame(updateHeader);
+          };
+
+          menuToggle?.addEventListener('click', () => setMenuState(!menuIsOpen()));
+
+          headerNav?.addEventListener('click', (event) => {
+            if (event.target.closest('a')) setMenuState(false);
+          });
+
+          siteHeader.querySelector('.header-brand')?.addEventListener('click', () => {
+            setMenuState(false);
+          });
+
+          document.addEventListener('click', (event) => {
+            if (menuIsOpen() && !siteHeader.contains(event.target)) setMenuState(false);
+          });
+
+          document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && menuIsOpen()) setMenuState(false, true);
+          });
+
+          siteHeader.addEventListener('focusin', () => siteHeader.classList.remove('is-hidden'));
+
+          const reconcileHeaderNavigation = () => {
+            if (desktopNav.matches) setMenuState(false);
+            if (headerNav) headerNav.setAttribute('aria-hidden', String(!desktopNav.matches && !menuIsOpen()));
+          };
+
+          if (desktopNav.addEventListener) {
+            desktopNav.addEventListener('change', reconcileHeaderNavigation);
+          } else {
+            desktopNav.addListener(reconcileHeaderNavigation);
+          }
+
+          /* Indica discretamente a seção atual, seguindo a navbar do V3. */
+          const sectionLinks = [...siteHeader.querySelectorAll('.header-nav-link[href^="#"]')];
+          const observedSections = sectionLinks
+            .map((link) => document.querySelector(link.getAttribute('href')))
+            .filter(Boolean);
+
+          if ('IntersectionObserver' in window && observedSections.length) {
+            const sectionObserver = new IntersectionObserver((entries) => {
+              const visible = entries
+                .filter((entry) => entry.isIntersecting)
+                .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+              if (!visible) return;
+
+              sectionLinks.forEach((link) => {
+                const active = link.getAttribute('href') === `#${visible.target.id}`;
+                link.classList.toggle('is-active', active);
+                if (active) link.setAttribute('aria-current', 'location');
+                else link.removeAttribute('aria-current');
+              });
+            }, { rootMargin: '-28% 0px -58% 0px', threshold: [0, .1, .35] });
+            observedSections.forEach((section) => sectionObserver.observe(section));
+          }
+
+          addEventListener('scroll', requestHeaderUpdate, { passive: true });
+          addEventListener('resize', requestHeaderUpdate, { passive: true });
+          reconcileHeaderNavigation();
+          updateHeader();
+        }
+
+        /* Atualiza o copyright pelo relógio local, sem manutenção anual. */
+        if (currentYear) currentYear.textContent = String(new Date().getFullYear());
+
+        if (!track || !video || !copy) return;
+
+        const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        const saveData = Boolean(connection && connection.saveData);
+        const slowConnection = Boolean(connection && /(^|-)2g$/.test(connection.effectiveType || ''));
+
+        let duration = 0;
+        let framePending = false;
+        let mediaReady = false;
+        let lastTarget = -1;
+
+        const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+        const update = () => {
+          framePending = false;
+          const rect = track.getBoundingClientRect();
+          const scrollRange = Math.max(1, track.offsetHeight - innerHeight);
+          const progressDown = clamp(-rect.top / scrollRange, 0, 1);
+
+          /* Timeline natural: primeiro frame no topo; rolar para baixo avança. */
+          root.style.setProperty('--scroll-progress', String(progressDown));
+          root.style.setProperty('--copy-shift', `${progressDown * -12}px`);
+          root.style.setProperty('--media-scale', String(1 + progressDown * .025));
+
+          /*
+            O recorte segue a mesma lógica de `.scroll-fill-text` do Design
+            System V3. A palavra da Hero usa a timeline do vídeo; as demais
+            atravessam de 0 a 100% enquanto sobem pelo viewport.
+          */
+          scrollFillWords.forEach((word) => {
+            let fillProgress = 1;
+
+            if (!reducedMotion) {
+              if (word.dataset.scrollOutline === 'hero') {
+                fillProgress = progressDown;
+              } else {
+                const wordRect = word.getBoundingClientRect();
+                fillProgress = 1 - (wordRect.top - innerHeight * .25) / (innerHeight * .55);
+              }
+            }
+
+            /* O overscan evita cortar o avanço direito do último glifo itálico. */
+            const clippedRight = 100 - clamp(fillProgress, 0, 1) * 125;
+            word.style.setProperty('--outline-clip', `${clippedRight.toFixed(2)}%`);
+          });
+
+          /*
+            Mobile: o texto acompanha o scroll real e sai da tela; o véu branco
+            perde força em paralelo para entregar o protagonismo ao vídeo.
+          */
+          const isMobile = innerWidth < 700;
+          const copyOpacity = isMobile ? clamp(1 - progressDown * 2.75, 0, 1) : 1;
+          const washOpacity = isMobile ? 1 - clamp(progressDown / .55, 0, 1) * .92 : 1;
+          root.style.setProperty('--mobile-copy-exit', `${isMobile ? -progressDown * scrollRange : 0}px`);
+          root.style.setProperty('--mobile-copy-opacity', String(copyOpacity));
+          root.style.setProperty('--media-wash-opacity', String(washOpacity));
+
+          const copyIsHidden = isMobile && progressDown > .38;
+          copy.toggleAttribute('inert', copyIsHidden);
+          copy.setAttribute('aria-hidden', String(copyIsHidden));
+
+          if (!mediaReady || reducedMotion || !duration) return;
+
+          const target = clamp(progressDown * (duration - .04), 0, duration - .04);
+          if (Math.abs(target - lastTarget) < .025) return;
+
+          try {
+            video.currentTime = target;
+            lastTarget = target;
+          } catch (_) {
+            /* Safari pode rejeitar um seek antes de haver dados suficientes. */
+          }
+        };
+
+        const requestUpdate = () => {
+          if (framePending) return;
+          framePending = true;
+          requestAnimationFrame(update);
+        };
+
+        const useFallback = () => {
+          mediaReady = false;
+          root.dataset.videoState = 'fallback';
+          video.removeAttribute('src');
+          try { video.load(); } catch (_) {}
+        };
+
+        const attachVideo = () => {
+          if (reducedMotion || saveData || slowConnection || video.src) {
+            if (reducedMotion || saveData || slowConnection) root.dataset.videoState = 'fallback';
+            return;
+          }
+
+          const source = video.dataset.src;
+          if (!source) return;
+          root.dataset.videoState = 'loading';
+          video.src = source;
+          video.load();
+        };
+
+        video.addEventListener('loadedmetadata', () => {
+          duration = Number.isFinite(video.duration) ? video.duration : 0;
+          if (!duration) return useFallback();
+          requestUpdate();
+        }, { once: true });
+
+        video.addEventListener('canplay', () => {
+          mediaReady = true;
+          root.dataset.videoState = 'ready';
+          requestUpdate();
+        }, { once: true });
+
+        video.addEventListener('error', useFallback, { once: true });
+
+        if ('IntersectionObserver' in window) {
+          const observer = new IntersectionObserver((entries) => {
+            if (!entries.some((entry) => entry.isIntersecting)) return;
+            observer.disconnect();
+            attachVideo();
+          }, { rootMargin: '200px 0px' });
+          observer.observe(track);
+        } else {
+          attachVideo();
+        }
+
+        /* Revelação progressiva da seção editorial, com fallback visível sem JS. */
+        const artisanSection = document.querySelector('.artisan-section');
+        const artisanItems = artisanSection ? artisanSection.querySelectorAll('.artisan-reveal') : [];
+        if (artisanSection && artisanItems.length) {
+          if (reducedMotion || !('IntersectionObserver' in window)) {
+            artisanItems.forEach((item) => item.classList.add('is-visible'));
+          } else {
+            artisanSection.setAttribute('data-motion-ready', '');
+            const artisanObserver = new IntersectionObserver((entries) => {
+              entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add('is-visible');
+                artisanObserver.unobserve(entry.target);
+              });
+            }, { threshold: .12, rootMargin: '0px 0px -8% 0px' });
+            artisanItems.forEach((item) => artisanObserver.observe(item));
+          }
+        }
+
+        /* Mesmo fade-in up para títulos e conteúdos das seções seguintes. */
+        const motionSections = document.querySelectorAll('.section-motion');
+        if (motionSections.length) {
+          const canObserveMotion = !reducedMotion && 'IntersectionObserver' in window;
+          const motionObserver = canObserveMotion
+            ? new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                  if (!entry.isIntersecting) return;
+                  entry.target.classList.add('is-visible');
+                  motionObserver.unobserve(entry.target);
+                });
+              }, { threshold: .12, rootMargin: '0px 0px -8% 0px' })
+            : null;
+
+          motionSections.forEach((section) => {
+            const items = section.querySelectorAll('.motion-reveal');
+            if (!items.length) return;
+
+            if (!motionObserver) {
+              items.forEach((item) => item.classList.add('is-visible'));
+              return;
+            }
+
+            section.setAttribute('data-motion-ready', '');
+            items.forEach((item) => motionObserver.observe(item));
+          });
+        }
+
+        /* Filtro de categorias: mantém os destaques reais e usa marcações nas demais. */
+        const productsFilter = document.querySelector('[data-products-filter]');
+        const productsGrid = document.querySelector('[data-products-grid]');
+        if (productsFilter && productsGrid) {
+          const controls = [...productsFilter.querySelectorAll('[data-category]')];
+          const featuredProductsMarkup = productsGrid.innerHTML;
+          const categoryLabels = new Map([
+            ['todos', 'Todos'],
+            ['tercos', 'Terços'],
+            ['pulseiras', 'Pulseiras'],
+            ['escapularios', 'Escapulários'],
+            ['colares', 'Colares'],
+            ['chaveiros', 'Chaveiros'],
+            ['terco-veiculo', 'Terço veículo'],
+            ['conjuntos', 'Conjuntos'],
+            ['brincos', 'Brincos']
+          ]);
+
+          const placeholderCards = (category, label) => Array.from({ length: 4 }, (_, index) => `
+            <article class="product-card product-filter-enter" role="listitem" style="--filter-index:${index}">
+              <figure class="product-card-media product-placeholder-media" role="img" aria-label="Imagem de marcação do produto">
+                <span aria-hidden="true">Imagem do produto</span>
+              </figure>
+              <div class="product-card-body">
+                <p class="product-card-category">${label}</p>
+                <h3 class="product-card-title">Produto em destaque ${String(index + 1).padStart(2, '0')}</h3>
+                <p class="product-card-description">Produto de marcação para os modelos mais visitados desta categoria.</p>
+                <a class="btn product-card-action" href="catalogo.html?categoria=${category}" aria-label="Ver produtos de ${label} no catálogo">
+                  Ver catálogo <span aria-hidden="true">→</span>
+                </a>
+              </div>
+            </article>
+          `).join('');
+
+          const showCategory = (category, activeControl) => {
+            const label = categoryLabels.get(category) || 'Produtos';
+            controls.forEach((control) => {
+              control.setAttribute('aria-pressed', String(control === activeControl));
+            });
+
+            if (category === 'todos' || category === 'tercos') {
+              productsGrid.innerHTML = featuredProductsMarkup;
+              productsGrid.querySelectorAll('.motion-reveal').forEach((item) => item.classList.add('is-visible'));
+            } else {
+              productsGrid.innerHTML = placeholderCards(category, label);
+            }
+
+            productsGrid.setAttribute('aria-label', `Produtos mais visitados: ${label}`);
+            activeControl.scrollIntoView({
+              behavior: reducedMotion ? 'auto' : 'smooth',
+              block: 'nearest',
+              inline: 'center'
+            });
+          };
+
+          controls.forEach((control, index) => {
+            control.addEventListener('click', () => showCategory(control.dataset.category, control));
+            control.addEventListener('keydown', (event) => {
+              const previous = event.key === 'ArrowLeft' || event.key === 'ArrowUp';
+              const next = event.key === 'ArrowRight' || event.key === 'ArrowDown';
+              if (!previous && !next && event.key !== 'Home' && event.key !== 'End') return;
+
+              event.preventDefault();
+              let targetIndex = index;
+              if (previous) targetIndex = (index - 1 + controls.length) % controls.length;
+              if (next) targetIndex = (index + 1) % controls.length;
+              if (event.key === 'Home') targetIndex = 0;
+              if (event.key === 'End') targetIndex = controls.length - 1;
+              controls[targetIndex].focus();
+            });
+          });
+        }
+
+        /*
+          FAQ: o fallback continua sendo o <details> nativo. Quando Web Animations
+          está disponível, altura, conteúdo e ícone passam a responder em conjunto.
+          A troca é sequencial para evitar o salto brusco entre duas respostas.
+        */
+        const faqList = document.querySelector('.faq-list');
+        const faqItems = faqList ? [...faqList.querySelectorAll('.faq-item')] : [];
+
+        if (faqList && faqItems.length && !reducedMotion && Element.prototype.animate) {
+          faqList.setAttribute('data-animated', '');
+          faqItems.forEach((item) => item.removeAttribute('name'));
+
+          let faqSequence = Promise.resolve();
+
+          const animateFaqItem = (item, expand) => new Promise((resolve) => {
+            const summary = item.querySelector('.faq-question');
+            const answer = item.querySelector('.faq-answer');
+
+            if (!summary || !answer) {
+              item.open = expand;
+              resolve();
+              return;
+            }
+
+            const startHeight = item.offsetHeight;
+            item.style.height = `${startHeight}px`;
+            item.style.overflow = 'hidden';
+            item.classList.add('is-animating');
+            item.classList.toggle('is-closing', !expand);
+
+            if (expand) item.open = true;
+
+            const endHeight = expand ? item.scrollHeight : summary.offsetHeight;
+            const easing = 'cubic-bezier(.16, 1, .3, 1)';
+            let finished = false;
+
+            const contentAnimation = answer.animate(
+              expand
+                ? [
+                    { opacity: 0, transform: 'translate3d(0, -8px, 0)' },
+                    { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+                  ]
+                : [
+                    { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+                    { opacity: 0, transform: 'translate3d(0, -6px, 0)' }
+                  ],
+              {
+                duration: expand ? 420 : 240,
+                easing,
+                fill: 'both'
+              }
+            );
+
+            const heightAnimation = item.animate(
+              { height: [`${startHeight}px`, `${endHeight}px`] },
+              {
+                duration: expand ? 520 : 360,
+                easing
+              }
+            );
+
+            const finish = () => {
+              if (finished) return;
+              finished = true;
+
+              if (!expand) item.open = false;
+              item.style.removeProperty('height');
+              item.style.removeProperty('overflow');
+              item.classList.remove('is-animating', 'is-closing');
+              contentAnimation.cancel();
+              resolve();
+            };
+
+            heightAnimation.addEventListener('finish', finish, { once: true });
+            heightAnimation.addEventListener('cancel', finish, { once: true });
+          });
+
+          faqItems.forEach((item) => {
+            const summary = item.querySelector('.faq-question');
+            if (!summary) return;
+
+            summary.addEventListener('click', (event) => {
+              event.preventDefault();
+              const shouldOpen = !item.open;
+
+              faqSequence = faqSequence.then(async () => {
+                if (!shouldOpen) {
+                  await animateFaqItem(item, false);
+                  return;
+                }
+
+                const currentlyOpen = faqItems.find(
+                  (candidate) => candidate !== item && candidate.open
+                );
+
+                if (currentlyOpen) await animateFaqItem(currentlyOpen, false);
+                await animateFaqItem(item, true);
+              });
+            });
+          });
+        }
+
+        addEventListener('scroll', requestUpdate, { passive: true });
+        addEventListener('resize', requestUpdate, { passive: true });
+        addEventListener('orientationchange', requestUpdate, { passive: true });
+        requestUpdate();
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', onReady, { once: true });
+      } else {
+        onReady();
+      }
+    })();
+  </script>
+</head>
+
+<body>
+  <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
+
+  <!--
+    Navegação persistente: oculta-se suavemente ao descer e retorna ao subir.
+    No mobile, o painel permanece acessível por toque e teclado.
+  -->
+  <header class="site-header" data-site-header>
+    <div class="header-shell">
+      <a class="header-brand" href="#inicio" aria-label="Encantos do Rosário — início">
+        <span class="header-brand-name">Encantos do Rosário</span>
+      </a>
+
+      <button
+        class="header-menu-toggle"
+        type="button"
+        aria-label="Abrir menu de navegação"
+        aria-controls="primary-navigation"
+        aria-expanded="false"
+        data-menu-toggle
+      >
+        <span class="header-menu-icon" aria-hidden="true"></span>
+      </button>
+
+      <nav
+        class="header-nav"
+        id="primary-navigation"
+        aria-label="Navegação principal"
+        aria-hidden="true"
+        data-header-nav
+      >
+        <a class="header-nav-link" href="#detalhes">Sobre</a>
+        <a class="header-nav-link" href="#como-funciona">Como funciona</a>
+        <a class="header-nav-link" href="#produtos">Produtos</a>
+        <a class="header-nav-link" href="#faq">FAQ</a>
+        <a class="header-nav-link header-catalog-link" href="catalogo.html">Catálogo <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Seção principal: a tag externa fornece a distância do scroll e a Hero fica sticky. -->
+  <main id="conteudo-principal">
+    <section class="hero-scroll-track" id="inicio" data-hero-track aria-labelledby="hero-title">
+      <div class="hero">
+        <!-- Camada de mídia: poster sempre existe; vídeo é aprimoramento progressivo. -->
+        <div class="media-layer" aria-hidden="true">
+          <img
+            class="media-fallback"
+            src="assets/video-fallback.jpg"
+            width="1440"
+            height="809"
+            alt=""
+            fetchpriority="high"
+            decoding="async"
+          >
+          <video
+            class="hero-video"
+            data-scrub-video
+            data-src="assets/video_fundo.mp4"
+            poster="assets/video-fallback.jpg"
+            preload="metadata"
+            muted
+            playsinline
+            disablepictureinpicture
+            disableremoteplayback
+            aria-hidden="true"
+          ></video>
+          <div class="media-wash"></div>
+        </div>
+
+        <div class="hero-inner">
+          <!-- Conteúdo comercial alinhado à esquerda, seguindo o wireframe. -->
+          <div class="hero-copy">
+            <h1 class="hero-title" id="hero-title">
+              <span class="title-line">O rosário</span>
+              <span
+                class="title-line outline scroll-outline-fill"
+                data-text="mais especial"
+                data-scroll-outline="hero"
+              >mais especial</span>
+              <span class="title-line">do mundo.</span>
+            </h1>
+
+            <p class="hero-description">
+              Uma peça de fé feita para atravessar gerações. Contas delicadas,
+              metais dourados e acabamento artesanal em cada detalhe.
+            </p>
+
+            <nav class="hero-actions" aria-label="Ações do produto">
+              <a class="btn btn-primary" href="catalogo.html" aria-label="Abrir o catálogo de produtos">
+                Catálogo
+              </a>
+              <a class="btn btn-secondary" href="#detalhes" data-hero-explore aria-label="Conhecer a história e o processo artesanal">
+                Explorar <span class="arrow-down" aria-hidden="true">↓</span>
+              </a>
+            </nav>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SOBRE — artesã e processo criativo
+         Imagem editorial de marcação em 4:5. Substitua o `src` pela foto
+         definitiva mantendo a classe, o enquadramento e o texto alternativo.
+         ================================================================ -->
+    <section class="artisan-section" id="detalhes" aria-labelledby="artisan-title">
+      <div class="artisan-grid">
+        <figure class="artisan-visual artisan-reveal">
+          <div class="artisan-frame">
+            <img
+              class="artisan-photo"
+              src="assets/artesa-placeholder.jpg"
+              alt="Artesã montando um rosário de contas claras e detalhes dourados sobre a bancada do ateliê"
+              width="1122"
+              height="1402"
+              loading="lazy"
+              decoding="async"
+            >
+
+            <span class="artisan-image-label">Feito à mão</span>
+          </div>
+
+          <figcaption class="artisan-caption">
+            <strong>Onde a intenção ganha forma</strong>
+            Mãos, matéria e pequenos vestígios do processo artesanal.
+          </figcaption>
+        </figure>
+
+        <div class="artisan-content">
+          <p class="artisan-kicker artisan-reveal">Sobre</p>
+
+          <h2 class="artisan-title artisan-reveal" id="artisan-title">
+            Antes da peça, existe um <em class="scroll-outline-fill" data-text="gesto." data-scroll-outline="viewport">gesto.</em>
+          </h2>
+
+          <p class="artisan-lead artisan-reveal">
+            Cada rosário nasce do encontro entre intenção, matéria e mãos.
+            No ateliê, a artesã escolhe, combina e monta cada detalhe sem pressa —
+            transformando memória e devoção em uma peça única.
+          </p>
+
+          <ol class="artisan-process artisan-reveal" aria-label="Etapas do processo artesanal">
+            <li>
+              <span class="artisan-process-number">01</span>
+              <div>
+                <strong>Escuta &amp; intenção</strong>
+                <p>A história, a devoção e a ocasião orientam cada escolha.</p>
+              </div>
+            </li>
+            <li>
+              <span class="artisan-process-number">02</span>
+              <div>
+                <strong>Composição sensível</strong>
+                <p>Contas, medalhas e cores encontram equilíbrio sobre a bancada.</p>
+              </div>
+            </li>
+            <li>
+              <span class="artisan-process-number">03</span>
+              <div>
+                <strong>Feito uma peça por vez</strong>
+                <p>Montagem, acabamento e revisão acontecem inteiramente à mão.</p>
+              </div>
+            </li>
+          </ol>
+
+          <p class="artisan-signature artisan-reveal">Presença em cada detalhe</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         03 · COMO FUNCIONA — empilhamento sticky preservado no mobile
+         Cada próximo card possui um `top` incremental e cobre o anterior,
+         deixando visível a borda recuada que comunica profundidade.
+         ================================================================ -->
+    <section class="how-section section-motion" id="como-funciona" aria-labelledby="how-title">
+      <div class="how-grid">
+        <header class="how-heading">
+          <p class="how-kicker motion-reveal">Como funciona</p>
+
+          <h2 class="how-title motion-reveal motion-delay-1" id="how-title">
+            Do primeiro encanto à
+            <em class="scroll-outline-fill" data-text="peça" data-scroll-outline="viewport">peça</em>
+            em suas mãos.
+          </h2>
+        </header>
+
+        <ol class="how-stack" aria-label="Etapas para encomendar uma peça">
+          <li class="how-card motion-reveal">
+            <header class="how-card-header">
+              <span class="how-card-label">Passo 01</span>
+              <span class="how-card-name">Explore</span>
+            </header>
+
+            <div class="how-card-body">
+              <h3 class="how-card-title">Conheça peças criadas para acompanhar a sua fé.</h3>
+              <p class="how-card-description">
+                Navegue pelo catálogo com calma e descubra rosários e artigos
+                religiosos cheios de significado.
+              </p>
+            </div>
+          </li>
+
+          <li class="how-card motion-reveal">
+            <header class="how-card-header">
+              <span class="how-card-label">Passo 02</span>
+              <span class="how-card-name">Selecione</span>
+            </header>
+
+            <div class="how-card-body">
+              <h3 class="how-card-title">Reúna em um só lugar as peças que tocaram seu coração.</h3>
+              <p class="how-card-description">
+                Escolha seus favoritos e envie seu interesse de maneira simples,
+                informando apenas seu nome e WhatsApp.
+              </p>
+            </div>
+          </li>
+
+          <li class="how-card motion-reveal">
+            <header class="how-card-header">
+              <span class="how-card-label">Passo 03</span>
+              <span class="how-card-name">Converse</span>
+            </header>
+
+            <div class="how-card-body">
+              <h3 class="how-card-title">Fale diretamente com a Aline pelo WhatsApp.</h3>
+              <p class="how-card-description">
+                Sua seleção já chega organizada. Tire dúvidas, confirme a
+                disponibilidade e combine todos os detalhes do seu pedido.
+              </p>
+            </div>
+          </li>
+
+          <li class="how-card motion-reveal">
+            <header class="how-card-header">
+              <span class="how-card-label">Passo 04</span>
+              <span class="how-card-name">Receba</span>
+            </header>
+
+            <div class="how-card-body">
+              <h3 class="how-card-title">Espere por uma peça preparada com todo cuidado.</h3>
+              <p class="how-card-description">
+                Depois da confirmação, seu pedido é preparado e enviado para
+                chegar com segurança até você.
+              </p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         04 · PRODUTOS — vitrine responsiva com imagens lazy-loaded
+         Quatro cards ocupam uma linha em desktop e refluem para duas ou
+         uma coluna conforme o espaço disponível, sem duplicar conteúdo.
+         ================================================================ -->
+    <section class="products-section section-motion" id="produtos" aria-labelledby="products-title">
+      <div class="products-layout">
+        <header class="products-heading">
+          <p class="products-kicker motion-reveal">Produtos</p>
+
+          <h2 class="products-title motion-reveal motion-delay-1" id="products-title">
+            Peças que combinam
+            <em class="scroll-outline-fill" data-text="devoção" data-scroll-outline="viewport">devoção</em>
+            e delicadeza.
+          </h2>
+
+          <p class="products-subtitle motion-reveal motion-delay-2">
+            Estes são alguns modelos preferidos das clientes. Toda peça pode
+            ser personalizada com pedras, cor da medalha e tamanho.
+          </p>
+        </header>
+
+        <div class="products-content">
+          <nav class="products-filter-shell motion-reveal motion-delay-3" aria-label="Filtrar produtos por categoria">
+            <div class="products-filter" data-products-filter>
+              <button class="products-filter-button" type="button" data-category="todos" aria-pressed="true">Todos</button>
+              <button class="products-filter-button" type="button" data-category="tercos" aria-pressed="false">Terços</button>
+              <button class="products-filter-button" type="button" data-category="pulseiras" aria-pressed="false">Pulseiras</button>
+              <button class="products-filter-button" type="button" data-category="escapularios" aria-pressed="false">Escapulários</button>
+              <button class="products-filter-button" type="button" data-category="colares" aria-pressed="false">Colares</button>
+              <button class="products-filter-button" type="button" data-category="chaveiros" aria-pressed="false">Chaveiros</button>
+              <button class="products-filter-button" type="button" data-category="terco-veiculo" aria-pressed="false">Terço veículo</button>
+              <button class="products-filter-button" type="button" data-category="conjuntos" aria-pressed="false">Conjuntos</button>
+              <button class="products-filter-button" type="button" data-category="brincos" aria-pressed="false">Brincos</button>
+            </div>
+          </nav>
+
+          <div class="products-grid" data-products-grid role="list" aria-label="Produtos mais visitados" aria-live="polite">
+            <article class="product-card motion-reveal" role="listitem">
+              <figure class="product-card-media">
+                <img
+                  src="assets/produto-rosario-blush.jpg"
+                  srcset="assets/produto-rosario-blush-450.jpg 450w, assets/produto-rosario-blush.jpg 900w"
+                  sizes="(min-width: 1160px) 18vw, (min-width: 560px) 45vw, 100vw"
+                  width="900"
+                  height="900"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Rosário artesanal de contas rosadas com medalha e crucifixo dourados"
+                >
+              </figure>
+
+              <div class="product-card-body">
+                <p class="product-card-category">Devoção</p>
+                <h3 class="product-card-title">Rosário Rosa da Promessa</h3>
+                <p class="product-card-description">
+                  Contas em quartzo rosa, metais dourados e medalha mariana.
+                </p>
+                <a class="btn product-card-action" href="catalogo.html?produto=rosario-rosa-da-promessa" aria-label="Ver o Rosário Rosa da Promessa no catálogo">
+                  Ver esta peça <span aria-hidden="true">→</span>
+                </a>
+              </div>
+            </article>
+
+            <article class="product-card motion-reveal motion-delay-1" role="listitem">
+              <figure class="product-card-media">
+                <img
+                  src="assets/produto-rosario-perolas.jpg"
+                  srcset="assets/produto-rosario-perolas-450.jpg 450w, assets/produto-rosario-perolas.jpg 900w"
+                  sizes="(min-width: 1160px) 18vw, (min-width: 560px) 45vw, 100vw"
+                  width="900"
+                  height="900"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Rosário artesanal de pérolas claras com medalha e crucifixo dourados"
+                >
+              </figure>
+
+              <div class="product-card-body">
+                <p class="product-card-category">Noivas</p>
+                <h3 class="product-card-title">Rosário Pérola da Graça</h3>
+                <p class="product-card-description">
+                  Pérolas luminosas e acabamento dourado para uma presença delicada.
+                </p>
+                <a class="btn product-card-action" href="catalogo.html?produto=rosario-perola-da-graca" aria-label="Ver o Rosário Pérola da Graça no catálogo">
+                  Ver esta peça <span aria-hidden="true">→</span>
+                </a>
+              </div>
+            </article>
+
+            <article class="product-card motion-reveal motion-delay-2" role="listitem">
+              <figure class="product-card-media">
+                <img
+                  src="assets/produto-rosario-sereno.jpg"
+                  srcset="assets/produto-rosario-sereno-450.jpg 450w, assets/produto-rosario-sereno.jpg 900w"
+                  sizes="(min-width: 1160px) 18vw, (min-width: 560px) 45vw, 100vw"
+                  width="900"
+                  height="900"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Rosário artesanal de contas azul-sereno com medalha e crucifixo prateados"
+                >
+              </figure>
+
+              <div class="product-card-body">
+                <p class="product-card-category">Sacramentos</p>
+                <h3 class="product-card-title">Rosário Azul Sereno</h3>
+                <p class="product-card-description">
+                  Cristais azulados, metais prateados e uma composição leve e contemplativa.
+                </p>
+                <a class="btn product-card-action" href="catalogo.html?produto=rosario-azul-sereno" aria-label="Ver o Rosário Azul Sereno no catálogo">
+                  Ver esta peça <span aria-hidden="true">→</span>
+                </a>
+              </div>
+            </article>
+
+            <article class="product-card motion-reveal motion-delay-3" role="listitem">
+              <figure class="product-card-media">
+                <img
+                  src="assets/produto-dezena-perolas.jpg"
+                  srcset="assets/produto-dezena-perolas-450.jpg 450w, assets/produto-dezena-perolas.jpg 900w"
+                  sizes="(min-width: 1160px) 18vw, (min-width: 560px) 45vw, 100vw"
+                  width="900"
+                  height="900"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Dezena artesanal de pérolas com medalha mariana e crucifixo dourado"
+                >
+              </figure>
+
+              <div class="product-card-body">
+                <p class="product-card-category">Família</p>
+                <h3 class="product-card-title">Dezena Manto de Maria</h3>
+                <p class="product-card-description">
+                  Uma peça compacta em pérolas e dourado para acompanhar a oração diária.
+                </p>
+                <a class="btn product-card-action" href="catalogo.html?produto=dezena-manto-de-maria" aria-label="Ver a Dezena Manto de Maria no catálogo">
+                  Ver esta peça <span aria-hidden="true">→</span>
+                </a>
+              </div>
+            </article>
+          </div>
+
+          <footer class="products-footer motion-reveal motion-delay-2">
+            <a class="btn btn-primary products-catalog-button" href="catalogo.html">
+              Explorar o catálogo completo <span aria-hidden="true">→</span>
+            </a>
+          </footer>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         05 · FAQ — accordion nativo, funcional sem JavaScript
+         Desktop usa duas colunas; abaixo de 900px, cabeçalho e perguntas
+         refluem para uma única coluna com alvos de toque ampliados.
+         ================================================================ -->
+    <section class="faq-section section-motion" id="faq" aria-labelledby="faq-title">
+      <div class="faq-layout">
+        <header class="faq-heading">
+          <p class="faq-kicker motion-reveal">Perguntas frequentes</p>
+
+          <h2 class="faq-title motion-reveal motion-delay-1" id="faq-title">
+            Antes de escolher, tire suas
+            <em class="scroll-outline-fill" data-text="dúvidas." data-scroll-outline="viewport">dúvidas.</em>
+          </h2>
+
+          <p class="faq-intro motion-reveal motion-delay-2">
+            Encontre aqui respostas sobre produtos, personalização, prazos e envio.
+            Os textos abaixo são marcações prontas para receber o conteúdo definitivo.
+          </p>
+        </header>
+
+        <div class="faq-list" aria-label="Lista de perguntas frequentes">
+          <details class="faq-item motion-reveal" name="faq-accordion" open>
+            <summary class="faq-question">
+              <span class="faq-number" aria-hidden="true">01</span>
+              <span class="faq-question-text">Pergunta exemplo sobre personalização?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-answer">
+              <p>
+                Resposta exemplo. Este espaço acomoda explicações curtas ou detalhadas
+                sobre opções, limites e etapas da personalização.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item motion-reveal motion-delay-1" name="faq-accordion">
+            <summary class="faq-question">
+              <span class="faq-number" aria-hidden="true">02</span>
+              <span class="faq-question-text">Pergunta exemplo sobre materiais?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-answer">
+              <p>
+                Resposta exemplo para apresentar pedras, metais, acabamentos e demais
+                materiais usados na criação das peças.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item motion-reveal motion-delay-2" name="faq-accordion">
+            <summary class="faq-question">
+              <span class="faq-number" aria-hidden="true">03</span>
+              <span class="faq-question-text">Pergunta exemplo sobre prazo de produção?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-answer">
+              <p>
+                Resposta exemplo para explicar como o prazo é calculado e em qual momento
+                ele é confirmado com a cliente.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item motion-reveal motion-delay-3" name="faq-accordion">
+            <summary class="faq-question">
+              <span class="faq-number" aria-hidden="true">04</span>
+              <span class="faq-question-text">Pergunta exemplo sobre envio?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-answer">
+              <p>
+                Resposta exemplo sobre regiões atendidas, rastreamento, embalagem e prazo
+                estimado de transporte.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item motion-reveal motion-delay-3" name="faq-accordion">
+            <summary class="faq-question">
+              <span class="faq-number" aria-hidden="true">05</span>
+              <span class="faq-question-text">Pergunta exemplo sobre cuidados com a peça?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-answer">
+              <p>
+                Resposta exemplo para orientar limpeza, armazenamento e conservação dos
+                detalhes artesanais ao longo do tempo.
+              </p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Âncoras funcionais mesmo quando esta Hero for integrada a uma página maior. -->
+    <span id="comprar" hidden></span>
+  </main>
+
+  <!-- ================================================================
+       RODAPÉ — navegação, informações institucionais e fechamento
+       editorial inspirado diretamente no Design System V3.
+       Dados não fornecidos permanecem marcados para substituição segura.
+       ================================================================ -->
+  <footer class="site-footer section-motion" aria-label="Rodapé do site">
+    <div class="footer-wordmark" aria-hidden="true">
+      <div class="footer-wordmark-track">
+        <span class="footer-wordmark-copy">ENCANTOS DO ROSÁRIO</span>
+        <span class="footer-wordmark-copy">ENCANTOS DO ROSÁRIO</span>
+      </div>
+    </div>
+
+    <div class="footer-shell">
+      <header class="footer-intro">
+        <p class="footer-kicker motion-reveal">Encantos do Rosário</p>
+        <h2 class="footer-statement motion-reveal motion-delay-1">
+          Feito para tornar a fé e o afeto
+          <em class="scroll-outline-fill" data-text="memoráveis." data-scroll-outline="viewport">memoráveis.</em>
+        </h2>
+      </header>
+
+      <div class="footer-directory">
+        <section class="footer-brand motion-reveal" aria-labelledby="footer-brand-title">
+          <a class="footer-logo" id="footer-brand-title" href="#inicio" aria-label="Encantos do Rosário — voltar ao início">
+            <img
+              src="assets/logo-encantos-do-rosario.svg"
+              width="144"
+              height="143"
+              loading="lazy"
+              decoding="async"
+              alt="Encantos do Rosário"
+            >
+          </a>
+        </section>
+
+        <section class="footer-contact motion-reveal motion-delay-1" aria-labelledby="footer-contact-title">
+          <h2 class="footer-column-title" id="footer-contact-title">Contato</h2>
+          <address>
+            <ul class="footer-contact-list">
+              <li>
+                <a class="footer-link" href="https://wa.me/5562981112376" target="_blank" rel="noopener noreferrer">
+                  WhatsApp · (62) 98111-2376
+                </a>
+              </li>
+              <li>Goiânia — Goiás</li>
+              <li>CNPJ · 66.204.250/0001-51</li>
+            </ul>
+          </address>
+        </section>
+
+        <nav class="footer-navigation motion-reveal motion-delay-2" aria-labelledby="footer-navigation-title">
+          <h2 class="footer-column-title" id="footer-navigation-title">Navegação</h2>
+          <ul class="footer-link-list">
+            <li><a class="footer-link" href="#detalhes">Sobre</a></li>
+            <li><a class="footer-link" href="#como-funciona">Como funciona</a></li>
+            <li><a class="footer-link" href="#produtos">Produtos</a></li>
+            <li><a class="footer-link" href="#faq">Perguntas frequentes</a></li>
+          </ul>
+        </nav>
+
+        <nav class="footer-institutional motion-reveal motion-delay-3" aria-labelledby="footer-institutional-title">
+          <h2 class="footer-column-title" id="footer-institutional-title">Institucional</h2>
+          <ul class="footer-link-list">
+            <li><a class="footer-link" href="#inicio">Início</a></li>
+            <li><a class="footer-link" href="catalogo.html">Catálogo</a></li>
+            <li><a class="footer-link" href="privacidade-e-termos.html">Termos de Uso e Política de Privacidade</a></li>
+            <li><button class="footer-link footer-cookie-button" type="button" data-cookie-settings>Preferências de cookies</button></li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© <span data-current-year>2026</span> Encantos do Rosário. Todos os direitos reservados.</span>
+        <div class="footer-bottom-links">
+          <span>
+            Desenvolvido por
+            <a class="footer-developer-link" href="https://thbarreto.com.br/" target="_blank" rel="noopener noreferrer">
+              Thiago Barreto <span aria-hidden="true">↗</span>
+            </a>
+          </span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <a
+    class="whatsapp-fab"
+    href="https://wa.me/5562981112376?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20gostaria%20de%20conhecer%20melhor%20as%20pe%C3%A7as%20da%20Encantos%20do%20Ros%C3%A1rio."
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Conversar no WhatsApp com a Encantos do Rosário — mensagem inicial preenchida"
+  >
+    <svg viewBox="0 0 448 512" aria-hidden="true" focusable="false">
+      <path d="M380.9 97.1C339 55.1 283.2 32 223.9 32 101.5 32 1.9 131.6 1.9 254c0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/>
+    </svg>
+  </a>
+
+  <!-- Sem JavaScript, o poster e todo o conteúdo permanecem visíveis e utilizáveis. -->
+  <noscript>
+    <style>
+      .hero-scroll-track { height: 100svh; min-height: 620px; }
+      .hero { position: relative; }
+    </style>
+  </noscript>
+</body>
+</html>

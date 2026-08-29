@@ -1,0 +1,24 @@
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Pacotes de distribuição
+*.zip
+
+# Credenciais e configurações locais
+.env
+.env.*
+!.env.example
+private/
+trello-config.php
+api/trello-config.local.php
+
+# Arquivo de mídia antigo duplicado (com acento composto ou decomposto)
+assets/*deo fundo.mp4
+
+# Logs e temporários
+*.log
+tmp/
+temp/
