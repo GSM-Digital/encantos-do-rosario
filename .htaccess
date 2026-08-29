@@ -3,6 +3,13 @@ Options -Indexes
 # Durante a pré-publicação, a raiz exibe a página "Em breve".
 DirectoryIndex em-breve.html
 
+# Defesa adicional contra indexação das páginas ainda em desenvolvimento.
+<IfModule mod_headers.c>
+  <FilesMatch "^(index|catalogo|privacidade-e-termos)\.html$">
+    Header always set X-Robots-Tag "noindex, nofollow, noarchive"
+  </FilesMatch>
+</IfModule>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
 

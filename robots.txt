@@ -1,4 +1,8 @@
+# Pré-lançamento: somente a URL raiz integra o sitemap.
+# As páginas internas permanecem rastreáveis para que o Google reconheça
+# suas diretivas noindex e não as mantenha no índice.
 User-agent: *
 Allow: /
+Disallow: /api/
 
 Sitemap: https://encantosdorosario.com.br/sitemap.xml
