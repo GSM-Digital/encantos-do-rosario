@@ -2319,7 +2319,7 @@
     (() => {
       'use strict';
 
-      const onReady = () => {
+      const onReady = async () => {
         const root = document.documentElement;
         const track = document.querySelector('[data-hero-track]');
         const video = document.querySelector('[data-scrub-video]');
@@ -2729,7 +2729,18 @@
         const productsGrid = document.querySelector('[data-products-grid]');
         if (productsFilter && productsGrid) {
           const controls = [...productsFilter.querySelectorAll('[data-category]')];
-          const featuredProductsMarkup = productsGrid.innerHTML;
+          const staticProductsMarkup = productsGrid.innerHTML;
+          const escapeProductText = (value) => String(value ?? '').replace(/[&<>"]/g, (character) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'
+          })[character]);
+          let managedProducts = null;
+          try {
+            const response = await fetch('api/produtos.php', { cache: 'no-store', headers: { Accept: 'application/json' } });
+            const payload = await response.json();
+            if (response.ok && payload.ok && Array.isArray(payload.products)) managedProducts = payload.products;
+          } catch (_) {
+            /* O HTML estático continua como fallback de rede e desenvolvimento local. */
+          }
           const categoryLabels = new Map([
             ['todos', 'Todos'],
             ['tercos', 'Terços'],
@@ -2742,21 +2753,22 @@
             ['brincos', 'Brincos']
           ]);
 
-          const placeholderCards = (category, label) => Array.from({ length: 4 }, (_, index) => `
-            <article class="product-card product-filter-enter" role="listitem" style="--filter-index:${index}">
-              <figure class="product-card-media product-placeholder-media" role="img" aria-label="Imagem de marcação do produto">
-                <span aria-hidden="true">Imagem do produto</span>
-              </figure>
-              <div class="product-card-body">
-                <p class="product-card-category">${label}</p>
-                <h3 class="product-card-title">Produto em destaque ${String(index + 1).padStart(2, '0')}</h3>
-                <p class="product-card-description">Produto de marcação para os modelos mais visitados desta categoria.</p>
-                <a class="btn product-card-action" href="catalogo.html?categoria=${category}" aria-label="Ver produtos de ${label} no catálogo">
-                  Ver catálogo <span aria-hidden="true">→</span>
-                </a>
-              </div>
-            </article>
-          `).join('');
+          const managedCards = (category) => {
+            const matches = (managedProducts || []).filter((product) =>
+              (category === 'todos' ? product.featured : product.category === category)
+            ).slice(0, 4);
+            if (!matches.length) return '<div class="products-empty" role="status"><div><strong>Novas peças em breve.</strong><span>Ainda não há produtos cadastrados nesta categoria.</span></div></div>';
+            return matches.map((product, index) => `
+              <article class="product-card product-filter-enter" role="listitem" style="--filter-index:${index}">
+                <figure class="product-card-media"><img src="${escapeProductText(product.image)}" width="900" height="900" loading="lazy" decoding="async" alt="${escapeProductText(product.alt || product.title)}"></figure>
+                <div class="product-card-body">
+                  <p class="product-card-category">${escapeProductText(product.category_label || categoryLabels.get(product.category) || product.category)}</p>
+                  <h3 class="product-card-title">${escapeProductText(product.title)}</h3>
+                  <p class="product-card-description">${escapeProductText(product.description)}</p>
+                  <a class="btn product-card-action" href="catalogo.html?produto=${encodeURIComponent(product.id)}" aria-label="Ver ${escapeProductText(product.title)} no catálogo">Ver esta peça <span aria-hidden="true">→</span></a>
+                </div>
+              </article>`).join('');
+          };
 
           const showCategory = (category, activeControl) => {
             const label = categoryLabels.get(category) || 'Produtos';
@@ -2764,11 +2776,13 @@
               control.setAttribute('aria-pressed', String(control === activeControl));
             });
 
-            if (category === 'todos' || category === 'tercos') {
-              productsGrid.innerHTML = featuredProductsMarkup;
+            if (managedProducts) {
+              productsGrid.innerHTML = managedCards(category);
+            } else if (category === 'todos' || category === 'tercos') {
+              productsGrid.innerHTML = staticProductsMarkup;
               productsGrid.querySelectorAll('.motion-reveal').forEach((item) => item.classList.add('is-visible'));
             } else {
-              productsGrid.innerHTML = placeholderCards(category, label);
+              productsGrid.innerHTML = '<div class="products-empty" role="status"><div><strong>Novas peças em breve.</strong><span>Ainda não há produtos cadastrados nesta categoria.</span></div></div>';
             }
 
             productsGrid.setAttribute('aria-label', `Produtos mais visitados: ${label}`);
@@ -2795,6 +2809,8 @@
               controls[targetIndex].focus();
             });
           });
+
+          if (managedProducts) showCategory('todos', controls[0], { moveControl: false });
         }
 
         /*

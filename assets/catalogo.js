@@ -9,8 +9,8 @@
   const MAX_QUANTITY = 99;
   const WHATSAPP_NUMBER = '5562981112376';
   const PRICES = Object.freeze({
-    classica: Object.freeze({ cordao: 60, contrapino: 75 }),
-    premium: Object.freeze({ cordao: 75, contrapino: 90 }),
+    premiumUpgrade: 15,
+    contrapinoUpgrade: 15,
     nameResin: 5,
     nameMetalLetter: 3,
     nameMetalMinimum: 10,
@@ -19,28 +19,28 @@
     pendant: 5
   });
 
-  const PRODUCTS = Object.freeze({
+  let PRODUCTS = {
     'rosario-rosa-da-promessa': {
       title: 'Rosário Rosa da Promessa',
       image: 'assets/produto-rosario-blush-450.jpg',
-      alt: 'Rosário artesanal de contas rosadas'
+      alt: 'Rosário artesanal de contas rosadas', basePrice: 60, category: 'tercos'
     },
     'rosario-perola-da-graca': {
       title: 'Rosário Pérola da Graça',
       image: 'assets/produto-rosario-perolas-450.jpg',
-      alt: 'Rosário artesanal de pérolas claras'
+      alt: 'Rosário artesanal de pérolas claras', basePrice: 60, category: 'tercos'
     },
     'rosario-azul-sereno': {
       title: 'Rosário Azul Sereno',
       image: 'assets/produto-rosario-sereno-450.jpg',
-      alt: 'Rosário artesanal de contas azul-sereno'
+      alt: 'Rosário artesanal de contas azul-sereno', basePrice: 60, category: 'tercos'
     },
     'dezena-manto-de-maria': {
       title: 'Dezena Manto de Maria',
       image: 'assets/produto-dezena-perolas-450.jpg',
-      alt: 'Dezena artesanal de pérolas'
+      alt: 'Dezena artesanal de pérolas', basePrice: 60, category: 'tercos'
     }
-  });
+  };
 
   const LABELS = Object.freeze({
     line: Object.freeze({ classica: 'Clássica', premium: 'Premium' }),
@@ -73,10 +73,13 @@
     pendants: Math.min(20, Math.max(0, Number.parseInt(raw.pendants, 10) || 0))
   });
 
-  const calculatePrice = (rawConfig) => {
+  const calculatePrice = (rawConfig, productId) => {
     const config = normalizeConfig(rawConfig);
     const letters = config.personalizedName.length;
-    const base = PRICES[config.line][config.assembly];
+    const productBase = Number(PRODUCTS[productId]?.basePrice ?? 60);
+    const base = productBase
+      + (config.line === 'premium' ? PRICES.premiumUpgrade : 0)
+      + (config.assembly === 'contrapino' ? PRICES.contrapinoUpgrade : 0);
     let name = 0;
     if (config.nameType === 'resina' && letters) name = PRICES.nameResin;
     if (config.nameType === 'metal' && letters) name = Math.max(PRICES.nameMetalMinimum, letters * PRICES.nameMetalLetter);
@@ -126,7 +129,7 @@
         if (!quantity) return;
         const config = { ...DEFAULT_CONFIG };
         const key = configurationKey(productId, config);
-        selection[key] = { key, productId, config, quantity, unitPrice: calculatePrice(config).total };
+        selection[key] = { key, productId, config, quantity, unitPrice: calculatePrice(config, productId).total };
       });
       return selection;
     }
@@ -137,7 +140,7 @@
       if (!quantity) return;
       const config = normalizeConfig(raw.config);
       const key = configurationKey(raw.productId, config);
-      selection[key] = { key, productId: raw.productId, config, quantity, unitPrice: calculatePrice(config).total };
+      selection[key] = { key, productId: raw.productId, config, quantity, unitPrice: calculatePrice(config, raw.productId).total };
     });
     return selection;
   };
@@ -146,14 +149,54 @@
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.values(selection))); } catch (_) {}
   };
 
-  const onReady = () => {
+  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"]/g, (character) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'
+  })[character]);
+
+  const loadManagedProducts = async () => {
+    try {
+      const response = await fetch('api/produtos.php', { cache: 'no-store', headers: { Accept: 'application/json' } });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok || !Array.isArray(payload.products)) return null;
+      return payload.products;
+    } catch (_) {
+      return null;
+    }
+  };
+
+  const renderManagedCatalog = (grid, products) => {
+    if (!grid || !Array.isArray(products)) return;
+    const cards = products.map((product, index) => `
+      <article class="product-card motion-reveal ${index % 4 ? `motion-delay-${Math.min(index % 4, 3)}` : ''}" id="produto-${escapeHtml(product.id)}" data-product-id="${escapeHtml(product.id)}" data-product-category="${escapeHtml(product.category)}" role="listitem">
+        <figure class="product-card-media"><img src="${escapeHtml(product.image)}" width="900" height="900" loading="${index === 0 ? 'eager' : 'lazy'}" decoding="async" alt="${escapeHtml(product.alt || product.title)}"></figure>
+        <div class="product-card-body">
+          <p class="product-card-category">${escapeHtml(product.category_label || product.category)}</p>
+          <h3 class="product-card-title">${escapeHtml(product.title)}</h3>
+          <p class="product-card-description">${escapeHtml(product.description)}</p>
+          <p class="product-card-price">A partir de <strong>${formatCurrency(Number(product.base_price || 0))}</strong></p>
+          <div class="selection-control" data-selection-control="${escapeHtml(product.id)}"></div>
+        </div>
+      </article>`).join('');
+    grid.innerHTML = cards + `<div class="products-empty" data-products-empty ${products.length ? 'hidden' : ''} role="status"><div><strong>Novas peças em breve.</strong><span>Ainda não há produtos cadastrados nesta categoria.</span></div></div>`;
+  };
+
+  const onReady = async () => {
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const desktopNav = matchMedia('(min-width: 900px)');
     const header = document.querySelector('[data-site-header]');
     const menuToggle = document.querySelector('[data-menu-toggle]');
     const headerNav = document.querySelector('[data-header-nav]');
-    const productsFilter = document.querySelector('[data-products-filter]');
     const productsGrid = document.querySelector('[data-products-grid]');
+    const managedProducts = await loadManagedProducts();
+    if (managedProducts) {
+      PRODUCTS = Object.fromEntries(managedProducts.map((product) => [product.id, {
+        ...product,
+        image: product.thumbnail || product.image,
+        basePrice: Number(product.base_price || 0)
+      }]));
+      renderManagedCatalog(productsGrid, managedProducts);
+    }
+    const productsFilter = document.querySelector('[data-products-filter]');
     const productCards = productsGrid ? [...productsGrid.querySelectorAll('[data-product-id]')] : [];
     const emptyState = document.querySelector('[data-products-empty]');
     const drawer = document.querySelector('[data-selection-drawer]');
@@ -534,7 +577,7 @@
       const items = Object.values(submittedSelection)
         .filter((item) => PRODUCTS[item.productId] && item.quantity > 0);
       const total = items.reduce((sum, item) => {
-        return sum + calculatePrice(item.config).total * clampQuantity(item.quantity);
+        return sum + calculatePrice(item.config, item.productId).total * clampQuantity(item.quantity);
       }, 0);
       const lines = [
         `Olá, Aline! Tudo bem? Meu nome é ${customerName}.`,
@@ -545,7 +588,7 @@
       items.forEach((item, index) => {
         const product = PRODUCTS[item.productId];
         const quantity = clampQuantity(item.quantity);
-        const itemTotal = calculatePrice(item.config).total * quantity;
+        const itemTotal = calculatePrice(item.config, item.productId).total * quantity;
         lines.push(
           '',
           `${index + 1}. ${product.title}${quantity > 1 ? ` — ${quantity} unidades` : ''}`,
@@ -576,7 +619,7 @@
     const updateConfigurator = () => {
       if (!configForm) return;
       const config = readConfigForm();
-      const price = calculatePrice(config);
+      const price = calculatePrice(config, activeProductId);
       const nameSelected = config.nameType !== 'nenhum';
       if (nameWrap) nameWrap.hidden = !nameSelected;
       if (letterCount) letterCount.textContent = String(price.letters);
@@ -678,9 +721,9 @@
         const quantity = previousItem?.quantity || 1;
         if (editingSelectionKey !== key) delete selection[editingSelectionKey];
         if (selection[key] && editingSelectionKey !== key) selection[key].quantity = clampQuantity(selection[key].quantity + quantity);
-        else selection[key] = { key, productId: activeProductId, config, quantity, unitPrice: calculatePrice(config).total };
+        else selection[key] = { key, productId: activeProductId, config, quantity, unitPrice: calculatePrice(config, activeProductId).total };
       } else if (selection[key]) selection[key].quantity = clampQuantity(selection[key].quantity + 1);
-      else selection[key] = { key, productId: activeProductId, config, quantity: 1, unitPrice: calculatePrice(config).total };
+      else selection[key] = { key, productId: activeProductId, config, quantity: 1, unitPrice: calculatePrice(config, activeProductId).total };
       saveSelection(selection);
       renderSelection();
       const completedTrigger = lastConfigTrigger;

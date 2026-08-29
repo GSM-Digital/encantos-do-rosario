@@ -2,6 +2,6 @@ Options -Indexes
 
 # Impede que arquivos de configuração sejam servidos caso alguém os coloque
 # acidentalmente dentro desta pasta. O endpoint público continua acessível.
-<FilesMatch "^(trello-config.*\.php|README.*\.md)$">
+<FilesMatch "^(trello-config.*\.php|catalog-core\.php|README.*\.md)$">
   Require all denied
 </FilesMatch>

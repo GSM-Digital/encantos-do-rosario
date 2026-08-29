@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/catalog-core.php';
+
 /*
  * Endpoint same-origin para criar um contato no Trello.
  * Compatível com PHP 7.4+ e pensado para hospedagem compartilhada/cPanel.
@@ -138,13 +140,9 @@ function normalize_config(array $raw): array
     ];
 }
 
-function price_for(array $config): float
+function price_for(array $config, array $product): float
 {
-    $base = [
-        'classica' => ['cordao' => 60.0, 'contrapino' => 75.0],
-        'premium' => ['cordao' => 75.0, 'contrapino' => 90.0],
-    ];
-    $total = $base[$config['line']][$config['assembly']];
+    $total = catalog_base_price($product, $config);
     $letters = function_exists('mb_strlen')
         ? mb_strlen($config['personalizedName'], 'UTF-8')
         : strlen($config['personalizedName']);
@@ -253,12 +251,7 @@ if (!$items || count($items) > 30) {
     respond(422, ['ok' => false, 'message' => 'Sua seleção está vazia ou excede o limite permitido.']);
 }
 
-$products = [
-    'rosario-rosa-da-promessa' => 'Rosário Rosa da Promessa',
-    'rosario-perola-da-graca' => 'Rosário Pérola da Graça',
-    'rosario-azul-sereno' => 'Rosário Azul Sereno',
-    'dezena-manto-de-maria' => 'Dezena Manto de Maria',
-];
+$products = catalog_product_map(false);
 
 $normalizedItems = [];
 $totalItems = 0;
@@ -273,10 +266,10 @@ foreach ($items as $rawItem) {
     }
     $quantity = min(99, max(1, (int) ($rawItem['quantity'] ?? 1)));
     $itemConfig = normalize_config(isset($rawItem['config']) && is_array($rawItem['config']) ? $rawItem['config'] : []);
-    $unitPrice = price_for($itemConfig);
+    $unitPrice = price_for($itemConfig, $products[$productId]);
     $subtotal = $unitPrice * $quantity;
     $normalizedItems[] = [
-        'title' => $products[$productId],
+        'title' => $products[$productId]['title'],
         'quantity' => $quantity,
         'config' => $itemConfig,
         'unit_price' => $unitPrice,

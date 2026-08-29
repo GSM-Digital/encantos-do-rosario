@@ -4,5 +4,7 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /gestao/
+Disallow: /data/
 
 Sitemap: https://encantosdorosario.com.br/sitemap.xml

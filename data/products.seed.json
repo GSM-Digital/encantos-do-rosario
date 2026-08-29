@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "updated_at": "2026-08-29T00:00:00-03:00",
+  "products": [
+    {
+      "id": "rosario-rosa-da-promessa",
+      "title": "Rosário Rosa da Promessa",
+      "category": "tercos",
+      "category_label": "Devoção",
+      "description": "Contas em quartzo rosa, metais dourados e medalha mariana.",
+      "base_price": 60,
+      "image": "assets/produto-rosario-blush.jpg",
+      "thumbnail": "assets/produto-rosario-blush-450.jpg",
+      "alt": "Rosário artesanal de contas rosadas com medalha e crucifixo dourados",
+      "gallery": [],
+      "featured": true,
+      "active": true,
+      "position": 1
+    },
+    {
+      "id": "rosario-perola-da-graca",
+      "title": "Rosário Pérola da Graça",
+      "category": "tercos",
+      "category_label": "Noivas",
+      "description": "Pérolas luminosas e acabamento dourado para uma presença delicada.",
+      "base_price": 60,
+      "image": "assets/produto-rosario-perolas.jpg",
+      "thumbnail": "assets/produto-rosario-perolas-450.jpg",
+      "alt": "Rosário artesanal de pérolas claras com medalha e crucifixo dourados",
+      "gallery": [],
+      "featured": true,
+      "active": true,
+      "position": 2
+    },
+    {
+      "id": "rosario-azul-sereno",
+      "title": "Rosário Azul Sereno",
+      "category": "tercos",
+      "category_label": "Sacramentos",
+      "description": "Cristais azulados, metais prateados e uma composição leve e contemplativa.",
+      "base_price": 60,
+      "image": "assets/produto-rosario-sereno.jpg",
+      "thumbnail": "assets/produto-rosario-sereno-450.jpg",
+      "alt": "Rosário artesanal de contas azul-sereno com medalha e crucifixo prateados",
+      "gallery": [],
+      "featured": true,
+      "active": true,
+      "position": 3
+    },
+    {
+      "id": "dezena-manto-de-maria",
+      "title": "Dezena Manto de Maria",
+      "category": "tercos",
+      "category_label": "Família",
+      "description": "Uma peça compacta em pérolas e dourado para acompanhar a oração diária.",
+      "base_price": 60,
+      "image": "assets/produto-dezena-perolas.jpg",
+      "thumbnail": "assets/produto-dezena-perolas-450.jpg",
+      "alt": "Dezena artesanal de pérolas com medalha mariana e crucifixo dourado",
+      "gallery": [],
+      "featured": true,
+      "active": true,
+      "position": 4
+    }
+  ]
+}

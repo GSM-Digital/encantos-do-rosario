@@ -6,8 +6,12 @@ deployment:
     # /home2/thi75404/private/trello-config.php
     - export DEPLOYPATH=/home2/thi75404/encantosdorosario.com.br/
     - /bin/mkdir -p $DEPLOYPATH
+    - /bin/mkdir -p ${DEPLOYPATH}uploads/produtos
     - /bin/cp -R api $DEPLOYPATH
     - /bin/cp -R assets $DEPLOYPATH
+    - /bin/cp -R data $DEPLOYPATH
+    - /bin/cp -R gestao $DEPLOYPATH
+    - /bin/cp uploads/produtos/.htaccess ${DEPLOYPATH}uploads/produtos/.htaccess
     - /bin/cp .htaccess $DEPLOYPATH
     - /bin/cp em-breve.html $DEPLOYPATH
     - /bin/cp index.html $DEPLOYPATH
