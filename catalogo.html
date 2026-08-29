@@ -851,6 +851,18 @@
     .config-disclaimer { margin: 11px 0 14px; color: var(--ink-muted); font-size: 10px; line-height: 1.45; }
     .config-submit { width: 100%; min-height: 50px; border: 0; border-radius: var(--radius-pill); color: #fff; background: var(--primary); font-size: 12px; font-weight: 600; cursor: pointer; transition: background var(--dur-micro) ease, transform var(--dur-hover) var(--ease-out-expo); }
     .config-submit:hover { background: var(--primary-hover); transform: translateY(-2px); }
+    @media (max-width: 899px) {
+      /* O Safari iOS amplia automaticamente campos com texto abaixo de 16px. */
+      .config-input,
+      .lead-input { font-size: 16px; }
+      .config-drawer,
+      .selection-drawer { max-width: 100vw; overflow-x: hidden; }
+      .config-body,
+      .config-estimate { width: 100%; max-width: 100%; overflow-x: hidden; }
+      .config-price-line > *,
+      .config-total > *,
+      .config-input-meta > * { min-width: 0; }
+    }
     @media (max-width: 420px) {
       .config-options--three { grid-template-columns: 1fr; }
       .config-body { padding-inline: 18px; }
