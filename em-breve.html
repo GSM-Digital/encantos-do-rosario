@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbf6ec">
+  <meta name="color-scheme" content="light">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="description" content="A Encantos do Rosário está preparando um novo ambiente digital para apresentar terços personalizados, rosários artesanais e artigos religiosos.">
+  <meta name="keywords" content="terços personalizados, rosários artesanais, artigos religiosos personalizados, presentes religiosos, artesanato religioso em Goiânia, Encantos do Rosário">
+  <meta name="author" content="Encantos do Rosário">
+  <meta name="cursor-build" content="native-v2-20260812">
+  <link rel="canonical" href="https://encantosdorosario.com.br/">
+
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Encantos do Rosário">
+  <meta property="og:title" content="Em breve — Encantos do Rosário">
+  <meta property="og:description" content="Estamos preparando um novo ambiente digital para você conhecer peças feitas com fé, delicadeza e significado.">
+  <meta property="og:url" content="https://encantosdorosario.com.br/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Em breve — Encantos do Rosário">
+  <meta name="twitter:description" content="Um novo ambiente digital para conhecer terços personalizados e artigos religiosos artesanais.">
+
+  <title>Em breve — Encantos do Rosário</title>
+  <link rel="icon" href="assets/favicon-encantos-do-rosario.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&amp;family=DM+Sans:opsz,wght@9..40,300;9..40,500;9..40,600&amp;display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --serene: #61838d;
+      --blush: #eac7ba;
+      --ivory: #fbf6ec;
+      --ink: #383531;
+      --muted: #6b6560;
+      --display: "Cormorant Garamond", Georgia, serif;
+      --sans: "DM Sans", Arial, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      min-width: 320px;
+      width: 100%;
+      overflow: hidden;
+      background: var(--ivory);
+    }
+
+    body {
+      position: relative;
+      isolation: isolate;
+      min-height: 100svh;
+      margin: 0;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background: var(--ivory);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Elementos de fundo derivados do grid e da tipografia ornamental do DS V3. */
+    body::before {
+      content: "";
+      position: fixed;
+      z-index: -2;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(97, 131, 141, .045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(97, 131, 141, .045) 1px, transparent 1px);
+      background-size: clamp(44px, 5vw, 76px) clamp(44px, 5vw, 76px);
+      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+      mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+    }
+
+    body::after {
+      content: "ENCANTOS";
+      position: fixed;
+      z-index: -1;
+      right: -2vw;
+      bottom: -0.22em;
+      color: transparent;
+      font: 400 clamp(150px, 27vw, 520px)/.72 var(--display);
+      letter-spacing: -.075em;
+      white-space: nowrap;
+      -webkit-text-stroke: 1px rgba(97, 131, 141, .09);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    main {
+      position: relative;
+      width: min(100%, 1500px);
+      min-height: 100svh;
+      padding: clamp(30px, 6vw, 90px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    main::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: 50%;
+      left: 50%;
+      width: min(68vw, 820px);
+      aspect-ratio: 1;
+      border: 1px solid rgba(234, 199, 186, .5);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow:
+        0 0 0 clamp(36px, 5vw, 82px) rgba(234, 199, 186, .07),
+        0 0 0 clamp(76px, 10vw, 160px) rgba(97, 131, 141, .025);
+      pointer-events: none;
+    }
+
+    h1 {
+      margin: 0;
+      font: 400 clamp(104px, 18vw, 310px)/.68 var(--display);
+      letter-spacing: -.075em;
+      text-wrap: balance;
+      animation: enter .85s cubic-bezier(.22, 1, .36, 1) both;
+    }
+
+    h1 span {
+      color: var(--serene);
+      font-style: italic;
+    }
+
+    p {
+      max-width: 760px;
+      margin: clamp(36px, 5vw, 64px) auto 0;
+      color: var(--muted);
+      font-size: clamp(17px, 1.5vw, 22px);
+      font-weight: 300;
+      line-height: 1.65;
+      text-wrap: balance;
+      animation: enter .85s .12s cubic-bezier(.22, 1, .36, 1) both;
+    }
+
+    .button {
+      min-height: 56px;
+      margin-top: clamp(26px, 4vw, 42px);
+      padding: 0 30px;
+      border: 1px solid var(--serene);
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: var(--serene);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      animation: enter .85s .22s cubic-bezier(.22, 1, .36, 1) both;
+      transition: transform .25s ease, background-color .25s ease, box-shadow .25s ease;
+    }
+
+    .button svg { width: 18px; height: 18px; }
+
+    .button:hover {
+      transform: translateY(-2px);
+      background: #4e6e78;
+      box-shadow: 0 14px 34px rgba(56, 53, 49, .13);
+    }
+
+    .button:focus-visible {
+      outline: 3px solid rgba(97, 131, 141, .28);
+      outline-offset: 4px;
+    }
+
+    @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+      html.atomik-cursor-ativo,
+      html.atomik-cursor-ativo body,
+      html.atomik-cursor-ativo *,
+      html.atomik-cursor-ativo *::before,
+      html.atomik-cursor-ativo *::after {
+        cursor: none !important;
+      }
+    }
+
+    .atomik-cursor-personalizado {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 12px;
+      height: 12px;
+      border: 1px solid rgba(255, 255, 255, .72);
+      border-radius: 50%;
+      background: var(--blush);
+      mix-blend-mode: difference;
+      pointer-events: none;
+      z-index: 999999;
+      opacity: 0;
+      transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
+      transition: width .25s cubic-bezier(.22, 1, .36, 1), height .25s cubic-bezier(.22, 1, .36, 1), opacity .2s ease;
+      will-change: transform, width, height, opacity;
+    }
+
+    .atomik-cursor-personalizado.is-visible { opacity: 1; }
+    .atomik-cursor-personalizado.is-expanded { width: 36px; height: 36px; }
+
+    @keyframes enter {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 720px) {
+      main { min-height: 100svh; padding: max(28px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom)); }
+      main::before { width: 115vw; }
+      h1 { font-size: clamp(78px, 23vw, 118px); line-height: .74; }
+      p { max-width: 520px; margin-top: 32px; font-size: 17px; line-height: 1.55; }
+      .button { width: min(100%, 350px); margin-top: 28px; }
+      body::after { right: -25vw; bottom: -.1em; font-size: 52vw; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Store",
+    "name": "Encantos do Rosário",
+    "url": "https://encantosdorosario.com.br/",
+    "description": "Ateliê de terços personalizados, rosários artesanais e artigos religiosos feitos à mão.",
+    "telephone": "+55 62 98111-2376",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Goiânia",
+      "addressRegion": "GO",
+      "addressCountry": "BR"
+    },
+    "areaServed": "Brasil"
+  }
+  </script>
+
+  <script>
+    (function () {
+      function estaNoEditorElementor() {
+        const classes = document.body && document.body.classList;
+
+        return Boolean(
+          classes &&
+          (
+            classes.contains('elementor-editor-active') ||
+            classes.contains('elementor-editor-preview')
+          )
+        );
+      }
+
+      function iniciarCursor() {
+        if (estaNoEditorElementor()) return;
+        if (!window.matchMedia('(pointer: fine)').matches) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        const cursorAnterior = document.querySelector('.atomik-cursor-personalizado');
+        if (cursorAnterior) cursorAnterior.remove();
+
+        const cursor = document.createElement('div');
+        cursor.className = 'atomik-cursor-personalizado';
+        cursor.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(cursor);
+
+        let destinoX = -100;
+        let destinoY = -100;
+        let atualX = destinoX;
+        let atualY = destinoY;
+        let animando = false;
+
+        function desenharCursor() {
+          atualX += (destinoX - atualX) * .24;
+          atualY += (destinoY - atualY) * .24;
+          cursor.style.transform = 'translate3d(' + atualX + 'px,' + atualY + 'px,0) translate(-50%,-50%)';
+
+          if (Math.abs(destinoX - atualX) > .1 || Math.abs(destinoY - atualY) > .1) {
+            window.requestAnimationFrame(desenharCursor);
+          } else {
+            atualX = destinoX;
+            atualY = destinoY;
+            cursor.style.transform = 'translate3d(' + atualX + 'px,' + atualY + 'px,0) translate(-50%,-50%)';
+            animando = false;
+          }
+        }
+
+        function acompanharPonteiro(evento) {
+          if (evento.pointerType && evento.pointerType !== 'mouse' && evento.pointerType !== 'pen') return;
+
+          destinoX = evento.clientX;
+          destinoY = evento.clientY;
+
+          /* O primeiro movimento posiciona imediatamente; os seguintes têm suavização. */
+          if (!cursor.classList.contains('is-visible')) {
+            atualX = destinoX;
+            atualY = destinoY;
+            cursor.style.transform = 'translate3d(' + atualX + 'px,' + atualY + 'px,0) translate(-50%,-50%)';
+            cursor.classList.add('is-visible');
+            /* Oculta o cursor nativo somente após o personalizado estar posicionado. */
+            document.documentElement.classList.add('atomik-cursor-ativo');
+          }
+
+          if (!animando) {
+            animando = true;
+            window.requestAnimationFrame(desenharCursor);
+          }
+        }
+
+        /* Capture no window evita bloqueios causados por overlays/extensões. */
+        window.addEventListener('pointermove', acompanharPonteiro, { passive: true, capture: true });
+        window.addEventListener('mousemove', acompanharPonteiro, { passive: true, capture: true });
+
+        document.addEventListener('mouseleave', function () {
+          cursor.classList.remove('is-visible');
+          document.documentElement.classList.remove('atomik-cursor-ativo');
+        });
+
+        document.addEventListener('mouseenter', function () {
+          /* O próximo movimento reposiciona e reativa o cursor com segurança. */
+        });
+
+        window.addEventListener('blur', function () {
+          cursor.classList.remove('is-visible');
+          document.documentElement.classList.remove('atomik-cursor-ativo');
+        });
+
+        document.addEventListener('visibilitychange', function () {
+          if (document.hidden) {
+            cursor.classList.remove('is-visible');
+            document.documentElement.classList.remove('atomik-cursor-ativo');
+          }
+        });
+
+        const elementosInterativos = 'a, button, input, select, textarea, [role="button"], [data-cursor-grow]';
+
+        document.addEventListener('pointerover', function (evento) {
+          const elemento = evento.target.closest && evento.target.closest(elementosInterativos);
+          if (!elemento) return;
+          cursor.classList.add('is-expanded');
+        });
+
+        document.addEventListener('pointerout', function (evento) {
+          const elemento = evento.target.closest && evento.target.closest(elementosInterativos);
+          if (!elemento || elemento.contains(evento.relatedTarget)) return;
+          cursor.classList.remove('is-expanded');
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', iniciarCursor);
+      } else {
+        iniciarCursor();
+      }
+    })();
+  </script>
+</head>
+<body>
+  <main aria-labelledby="coming-title">
+    <h1 id="coming-title"><span>Em</span> breve.</h1>
+    <p>Estamos preparando um novo ambiente digital para você conhecer peças feitas com fé, delicadeza e significado.</p>
+    <a class="button" href="https://wa.me/5562981112376?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20Encantos%20do%20Ros%C3%A1rio%20e%20gostaria%20de%20conhecer%20as%20pe%C3%A7as." target="_blank" rel="noopener noreferrer">
+      Falar pelo WhatsApp
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M5 12h13m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  </main>
+</body>
+</html>

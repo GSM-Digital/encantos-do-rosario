@@ -29,7 +29,7 @@ do Trello em HTML, JavaScript, commits, issues ou arquivos ZIP públicos.
 Para testes em uma subpasta, publique os arquivos do repositório diretamente em:
 
 ```text
-/home2/USUARIO/public_html/encantos/
+/home2/thi75404/encantosdorosario.com.br/
 ```
 
 O site ficará disponível em `https://dominio.com.br/encantos/`.

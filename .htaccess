@@ -1,0 +1,14 @@
+Options -Indexes
+
+# Durante a pré-publicação, a raiz exibe a página "Em breve".
+DirectoryIndex em-breve.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Mantém uma única URL temporária para a home completa.
+  RewriteCond %{THE_REQUEST} \s/+index\.html(?:[?\s]) [NC]
+  RewriteRule ^index\.html$ /home [R=302,L]
+  RewriteRule ^home/$ /home [R=302,L]
+  RewriteRule ^home$ index.html [L]
+</IfModule>
