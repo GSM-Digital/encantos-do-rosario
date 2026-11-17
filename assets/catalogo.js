@@ -158,7 +158,7 @@
       const response = await fetch('api/produtos.php', { cache: 'no-store', headers: { Accept: 'application/json' } });
       const payload = await response.json();
       if (!response.ok || !payload.ok || !Array.isArray(payload.products)) return null;
-      return payload.products;
+      return payload;
     } catch (_) {
       return null;
     }
@@ -187,7 +187,8 @@
     const menuToggle = document.querySelector('[data-menu-toggle]');
     const headerNav = document.querySelector('[data-header-nav]');
     const productsGrid = document.querySelector('[data-products-grid]');
-    const managedProducts = await loadManagedProducts();
+    const managedData = await loadManagedProducts();
+    const managedProducts = managedData?.products;
     if (managedProducts) {
       PRODUCTS = Object.fromEntries(managedProducts.map((product) => [product.id, {
         ...product,
@@ -197,6 +198,12 @@
       renderManagedCatalog(productsGrid, managedProducts);
     }
     const productsFilter = document.querySelector('[data-products-filter]');
+    if (managedProducts && Array.isArray(managedData.categories) && productsFilter) {
+      productsFilter.innerHTML = '<button class="products-filter-button" type="button" data-category="todos" aria-pressed="true">Todos</button>' + managedData.categories.map((category) =>
+        `<button class="products-filter-button" type="button" data-category="${escapeHtml(category.id)}" aria-pressed="false">${escapeHtml(category.name)}</button>` + (category.subcategories || []).filter((sub) => sub.active).map((sub) =>
+          `<button class="products-filter-button" type="button" data-category="${escapeHtml(category.id)}" data-subcategory="${escapeHtml(sub.id)}" aria-pressed="false" style="display:none">${escapeHtml(sub.name)}</button>`).join('')
+      ).join('');
+    }
     const productCards = productsGrid ? [...productsGrid.querySelectorAll('[data-product-id]')] : [];
     const emptyState = document.querySelector('[data-products-empty]');
     const drawer = document.querySelector('[data-selection-drawer]');
@@ -379,12 +386,17 @@
       const showCategory = (category, activeControl, { moveControl = true } = {}) => {
         let visibleCount = 0;
         productCards.forEach((card) => {
-          const visible = category === 'todos' || card.dataset.productCategory === category;
+          const subcategory = activeControl?.dataset.subcategory || '';
+          const product = managedProducts?.find((item) => item.id === card.dataset.productId);
+          const visible = (category === 'todos' || card.dataset.productCategory === category) && (!subcategory || product?.subcategory_id === subcategory);
           card.hidden = !visible;
           if (visible) visibleCount += 1;
         });
 
-        controls.forEach((control) => control.setAttribute('aria-pressed', String(control === activeControl)));
+        controls.forEach((control) => {
+          control.setAttribute('aria-pressed', String(control === activeControl));
+          if (control.dataset.subcategory) control.style.display = category === control.dataset.category ? '' : 'none';
+        });
         if (emptyState) emptyState.hidden = visibleCount !== 0;
         productsGrid.setAttribute('aria-label', visibleCount ? `${visibleCount} produtos exibidos` : 'Nenhum produto nesta categoria');
 

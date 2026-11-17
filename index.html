@@ -2728,16 +2728,17 @@
         const productsFilter = document.querySelector('[data-products-filter]');
         const productsGrid = document.querySelector('[data-products-grid]');
         if (productsFilter && productsGrid) {
-          const controls = [...productsFilter.querySelectorAll('[data-category]')];
+          let controls = [...productsFilter.querySelectorAll('[data-category]')];
           const staticProductsMarkup = productsGrid.innerHTML;
           const escapeProductText = (value) => String(value ?? '').replace(/[&<>"]/g, (character) => ({
             '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'
           })[character]);
           let managedProducts = null;
+          let managedCategories = null;
           try {
             const response = await fetch('api/produtos.php', { cache: 'no-store', headers: { Accept: 'application/json' } });
             const payload = await response.json();
-            if (response.ok && payload.ok && Array.isArray(payload.products)) managedProducts = payload.products;
+            if (response.ok && payload.ok && Array.isArray(payload.products)) { managedProducts = payload.products; managedCategories = payload.categories; }
           } catch (_) {
             /* O HTML estático continua como fallback de rede e desenvolvimento local. */
           }
@@ -2752,10 +2753,18 @@
             ['conjuntos', 'Conjuntos'],
             ['brincos', 'Brincos']
           ]);
+          if (Array.isArray(managedCategories)) {
+            productsFilter.innerHTML = '<button class="products-filter-button" type="button" data-category="todos" aria-pressed="true">Todos</button>' + managedCategories.map((category) =>
+              `<button class="products-filter-button" type="button" data-category="${escapeProductText(category.id)}" aria-pressed="false">${escapeProductText(category.name)}</button>` + (category.subcategories || []).filter((sub) => sub.active).map((sub) =>
+                `<button class="products-filter-button" type="button" data-category="${escapeProductText(category.id)}" data-subcategory="${escapeProductText(sub.id)}" aria-pressed="false" style="display:none">${escapeProductText(sub.name)}</button>`).join('')
+            ).join('');
+            controls = [...productsFilter.querySelectorAll('[data-category]')];
+            managedCategories.forEach((category) => categoryLabels.set(category.id, category.name));
+          }
 
-          const managedCards = (category) => {
+          const managedCards = (category, subcategory = '') => {
             const matches = (managedProducts || []).filter((product) =>
-              (category === 'todos' ? product.featured : product.category === category)
+              (category === 'todos' ? product.featured : product.category === category) && (!subcategory || product.subcategory_id === subcategory)
             ).slice(0, 4);
             if (!matches.length) return '<div class="products-empty" role="status"><div><strong>Novas peças em breve.</strong><span>Ainda não há produtos cadastrados nesta categoria.</span></div></div>';
             return matches.map((product, index) => `
@@ -2771,13 +2780,15 @@
           };
 
           const showCategory = (category, activeControl) => {
+            const subcategory = activeControl.dataset.subcategory || '';
             const label = categoryLabels.get(category) || 'Produtos';
             controls.forEach((control) => {
               control.setAttribute('aria-pressed', String(control === activeControl));
+              if (control.dataset.subcategory) control.style.display = category === control.dataset.category ? '' : 'none';
             });
 
             if (managedProducts) {
-              productsGrid.innerHTML = managedCards(category);
+              productsGrid.innerHTML = managedCards(category, subcategory);
             } else if (category === 'todos' || category === 'tercos') {
               productsGrid.innerHTML = staticProductsMarkup;
               productsGrid.querySelectorAll('.motion-reveal').forEach((item) => item.classList.add('is-visible'));

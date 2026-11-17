@@ -53,19 +53,69 @@ function catalog_slug($value): string
 function catalog_public_image($value): string
 {
     $value = catalog_clean_text($value, 300);
-    return preg_match('#^(assets|uploads)/[a-zA-Z0-9_./-]+$#', $value) ? $value : '';
+    return preg_match('#^(assets|uploads)/[a-zA-Z0-9_./-]+$#', $value) && !preg_match('#(^|/)\.\.?(/|$)#', $value) ? $value : '';
+}
+
+function catalog_default_categories(): array
+{
+    return array_map(static function (array $item): array {
+        return ['id' => $item[0], 'name' => $item[1], 'active' => true, 'subcategories' => []];
+    }, [
+        ['tercos', 'Terços'], ['pulseiras', 'Pulseiras'], ['escapularios', 'Escapulários'],
+        ['colares', 'Colares'], ['chaveiros', 'Chaveiros'], ['terco-veiculo', 'Terço veículo'],
+        ['conjuntos', 'Conjuntos'], ['brincos', 'Brincos'],
+    ]);
+}
+
+function catalog_normalize_categories($raw): array
+{
+    $categories = [];
+    foreach ((array) $raw as $item) {
+        if (!is_array($item)) continue;
+        $id = catalog_slug($item['id'] ?? '');
+        $name = catalog_clean_text($item['name'] ?? '', 60);
+        if ($id === '' || $name === '' || isset($categories[$id])) continue;
+        $children = [];
+        foreach ((array) ($item['subcategories'] ?? []) as $child) {
+            if (!is_array($child)) continue;
+            $childId = catalog_slug($child['id'] ?? '');
+            $childName = catalog_clean_text($child['name'] ?? '', 60);
+            if ($childId !== '' && $childName !== '' && !isset($children[$childId])) {
+                $children[$childId] = ['id' => $childId, 'name' => $childName, 'active' => !array_key_exists('active', $child) || !empty($child['active'])];
+            }
+        }
+        $categories[$id] = ['id' => $id, 'name' => $name, 'active' => !array_key_exists('active', $item) || !empty($item['active']), 'subcategories' => array_values($children)];
+    }
+    return array_values($categories);
+}
+
+function catalog_category_map(array $categories): array
+{
+    return array_column($categories, null, 'id');
+}
+
+function catalog_public_ready(array $product, array $categories): bool
+{
+    $category = catalog_category_map($categories)[$product['category']] ?? null;
+    if (!$category || empty($category['active'])) return false;
+    $subId = $product['subcategory_id'] ?? '';
+    if ($subId !== '') {
+        $sub = catalog_category_map($category['subcategories'])[$subId] ?? null;
+        if (!$sub || empty($sub['active'])) return false;
+    }
+    return $product['title'] !== '' && $product['image'] !== '' && $product['description'] !== ''
+        && $product['alt'] !== '' && (float) $product['base_price'] > 0;
 }
 
 function catalog_normalize_product(array $raw): array
 {
-    $categories = ['tercos', 'pulseiras', 'escapularios', 'colares', 'chaveiros', 'terco-veiculo', 'conjuntos', 'brincos'];
-    $category = in_array(($raw['category'] ?? ''), $categories, true) ? (string) $raw['category'] : 'tercos';
+    $category = catalog_slug($raw['category'] ?? '');
     $title = catalog_clean_text($raw['title'] ?? '', 100);
     $id = catalog_slug($raw['id'] ?? $title);
     $gallery = [];
     foreach ((array) ($raw['gallery'] ?? []) as $image) {
         $image = catalog_clean_text($image, 300);
-        if ($image !== '' && preg_match('#^(assets|uploads)/[a-zA-Z0-9_./-]+$#', $image)) {
+        if ($image !== '' && catalog_public_image($image) !== '') {
             $gallery[] = $image;
         }
     }
@@ -73,6 +123,7 @@ function catalog_normalize_product(array $raw): array
         'id' => $id,
         'title' => $title,
         'category' => $category,
+        'subcategory_id' => catalog_slug($raw['subcategory_id'] ?? ''),
         'category_label' => catalog_clean_text($raw['category_label'] ?? '', 50),
         'description' => catalog_clean_text($raw['description'] ?? '', 360),
         'base_price' => round(max(0, min(99999, (float) ($raw['base_price'] ?? 0))), 2),
@@ -106,11 +157,14 @@ function catalog_read_json(string $path): ?array
 function catalog_load_document(): array
 {
     $document = catalog_read_json(catalog_data_file());
+    if (is_file(catalog_data_file()) && (!is_array($document) || !isset($document['products']) || !is_array($document['products']))) {
+        throw new RuntimeException('O catálogo privado não pôde ser lido. Nenhum dado foi substituído.');
+    }
     if (!is_array($document) || !isset($document['products']) || !is_array($document['products'])) {
         $document = catalog_read_json(catalog_seed_file());
     }
     if (!is_array($document)) {
-        return ['version' => 1, 'updated_at' => date(DATE_ATOM), 'products' => []];
+        return ['version' => 1, 'updated_at' => date(DATE_ATOM), 'categories' => catalog_default_categories(), 'products' => []];
     }
     $products = [];
     foreach ((array) ($document['products'] ?? []) as $raw) {
@@ -128,18 +182,20 @@ function catalog_load_document(): array
     return [
         'version' => max(1, (int) ($document['version'] ?? 1)),
         'updated_at' => catalog_clean_text($document['updated_at'] ?? date(DATE_ATOM), 50),
+        'categories' => catalog_normalize_categories($document['categories'] ?? catalog_default_categories()),
         'products' => array_values($products),
     ];
 }
 
 function catalog_load_products(bool $includeInactive = false): array
 {
-    $products = catalog_load_document()['products'];
+    $document = catalog_load_document();
+    $products = $document['products'];
     if ($includeInactive) {
         return $products;
     }
-    return array_values(array_filter($products, static function (array $product): bool {
-        return !empty($product['active']);
+    return array_values(array_filter($products, static function (array $product) use ($document): bool {
+        return !empty($product['active']) && catalog_public_ready($product, $document['categories']);
     }));
 }
 
@@ -152,16 +208,20 @@ function catalog_product_map(bool $includeInactive = false): array
     return $map;
 }
 
-function catalog_save_products(array $products): array
+function catalog_save_document(array $products, array $categories): array
 {
+    $categories = catalog_normalize_categories($categories);
+    $categoryMap = catalog_category_map($categories);
     $normalized = [];
     foreach ($products as $raw) {
         if (!is_array($raw)) {
             continue;
         }
         $product = catalog_normalize_product($raw);
-        if ($product['id'] === '' || $product['title'] === '') {
-            continue;
+        if ($product['id'] === '' || $product['title'] === '' || !isset($categoryMap[$product['category']])) throw new RuntimeException('Produto ou categoria inválidos; nenhum dado foi salvo.');
+        if ($product['subcategory_id'] !== '' && !isset(catalog_category_map($categoryMap[$product['category']]['subcategories'])[$product['subcategory_id']])) throw new RuntimeException('Subcategoria inválida; nenhum dado foi salvo.');
+        if (!empty($product['active']) && !catalog_public_ready($product, $categories)) {
+            throw new RuntimeException('Complete descrição, imagem, texto acessível e preço maior que zero antes de publicar.');
         }
         $normalized[$product['id']] = $product;
     }
@@ -173,12 +233,13 @@ function catalog_save_products(array $products): array
         throw new RuntimeException('Não foi possível criar o armazenamento privado.');
     }
     $path = catalog_data_file();
-    if (is_file($path)) {
-        @copy($path, $path . '.backup');
+    if (is_file($path) && !@copy($path, $path . '.backup')) {
+        throw new RuntimeException('Não foi possível criar o backup antes de salvar.');
     }
     $document = [
         'version' => catalog_load_document()['version'] + 1,
         'updated_at' => date(DATE_ATOM),
+        'categories' => $categories,
         'products' => array_values($normalized),
     ];
     $json = json_encode($document, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -195,6 +256,11 @@ function catalog_save_products(array $products): array
         throw new RuntimeException('Não foi possível publicar as alterações.');
     }
     return $document;
+}
+
+function catalog_save_products(array $products): array
+{
+    return catalog_save_document($products, catalog_load_document()['categories']);
 }
 
 function catalog_base_price(array $product, array $config): float
