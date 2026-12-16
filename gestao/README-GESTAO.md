@@ -20,11 +20,13 @@ pasta, bloqueia execução de scripts nela e preserva as fotos em atualizações
 
 ## Cadastro e taxonomia
 
-- O painel existente em `/gestao/` continua sendo o único ponto de escrita. Um produto novo começa oculto. Foto principal, nome, categoria e subcategoria bastam para criar o rascunho.
-- Publicar exige descrição, texto acessível da foto, preço real maior que zero, imagem e categoria/subcategoria ativa. O preço inicial alimenta o cálculo e o Trello.
-- Os oito filtros originais são categorias com IDs estáveis. Subcategorias novas são registradas no JSON privado e aparecem nos filtros da Home, catálogo e gestão.
+- O painel existente em `/gestao/` continua sendo o único ponto de escrita. **Salvar rascunho** guarda a peça sem mostrá-la no catálogo. **Publicar** deixa a peça visível. Foto principal, nome e categoria bastam para o rascunho. A subcategoria é opcional.
+- Publicar exige descrição, preço maior que zero, imagem e categoria ativa. Se a descrição acessível da foto ficar vazia, o sistema usa o nome da peça. O valor aceita o formato brasileiro, como `45,50`.
+- O catálogo público lista somente peças com status `published`. Produtos antigos, sem esse campo, continuam publicados. Rascunhos já gravados como ocultos (`active` falso) continuam fora do catálogo.
+- O limite de cada foto é o menor valor entre `upload_max_filesize` e `post_max_size` do PHP. A mensagem da tela usa esse mesmo limite, em vez de um teto fixo de 6 MB.
+- Os oito filtros originais são categorias com IDs estáveis. Subcategorias novas são registradas no JSON privado e aparecem nos filtros da Home, catálogo e gestão. Uma peça sem subcategoria continua aparecendo na categoria.
 - Os rótulos legados dos quatro produtos, como “Devoção” e “Noivas”, permanecem em `category_label` como texto livre. Não são convertidos automaticamente. Ao escolher uma subcategoria para um produto antigo, o ID dela passa a dirigir o filtro; o rótulo legado continua preservado nos dados para reversão.
-- Renomear uma categoria ou subcategoria altera o nome exibido, mantendo o ID e as associações. Desativar exige primeiro ocultar os produtos publicados que a utilizam. Produtos ocultos continuam editáveis; seus arquivos de imagem não são excluídos por ações em lote.
+- Renomear uma categoria ou subcategoria altera o nome exibido, mantendo o ID e as associações. Desativar exige primeiro ocultar os produtos publicados que a utilizam. Ocultar não apaga fotos. Excluir um produto apaga as fotos enviadas pelo painel em `uploads/produtos/`, sem mexer nas imagens originais de `assets/`.
 
 ## Publicação e reversão
 
@@ -33,7 +35,7 @@ pasta, bloqueia execução de scripts nela e preserva as fotos em atualizações
 3. Confira o SHA implantado no cPanel, login em `/gestao/`, catálogo público, API sem rascunhos e a raiz “Em breve”. O push sozinho não prova publicação.
 4. Se houver falha, volte o checkout do cPanel ao commit anterior e execute o deploy dele. Se houve gravação de dados com esquema novo, restaure também o backup datado do JSON privado antes de liberar o painel antigo. Preserve `uploads/produtos/`; não apague fotos. A cópia `.backup` automática protege somente o salvamento anterior.
 
-## O que é atualizado pelo botão Salvar
+## O que os botões do formulário atualizam
 
 - cards e filtros da Home;
 - grade e filtros do Catálogo;

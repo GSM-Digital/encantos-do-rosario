@@ -16,7 +16,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
 
 $document = catalog_load_document();
 $products = array_values(array_filter($document['products'], static function (array $product): bool {
-    return !empty($product['active']);
+    return catalog_is_published($product);
 }));
 $categories = array_values(array_filter($document['categories'], static function (array $category): bool { return !empty($category['active']); }));
 $categoryMap = catalog_category_map($categories);
@@ -24,7 +24,11 @@ $products = array_values(array_filter($products, static function (array $product
 foreach ($products as &$product) {
     $category = $categoryMap[$product['category']] ?? null;
     $sub = $category ? (catalog_category_map($category['subcategories'])[$product['subcategory_id']] ?? null) : null;
-    if ($sub) $product['category_label'] = $sub['name'];
+    if ($sub) {
+        $product['category_label'] = $sub['name'];
+    } elseif ($product['category_label'] === '' && $category) {
+        $product['category_label'] = $category['name'];
+    }
 }
 unset($product);
 
