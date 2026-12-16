@@ -94,17 +94,112 @@ function catalog_category_map(array $categories): array
     return array_column($categories, null, 'id');
 }
 
-function catalog_public_ready(array $product, array $categories): bool
+function catalog_parse_price($value): ?float
 {
+    if (is_int($value) || is_float($value)) {
+        if (!is_finite((float) $value)) {
+            return null;
+        }
+        return round(max(0, min(99999, (float) $value)), 2);
+    }
+    $raw = trim((string) $value);
+    $raw = preg_replace('/\s+/u', '', $raw) ?? $raw;
+    $raw = preg_replace('/r\$/iu', '', $raw) ?? $raw;
+    if ($raw === '') {
+        return 0.0;
+    }
+    if (!preg_match('/^\d[\d.,]*$/', $raw)) {
+        return null;
+    }
+    $hasComma = strpos($raw, ',') !== false;
+    $hasDot = strpos($raw, '.') !== false;
+    if ($hasComma && $hasDot) {
+        if (strrpos($raw, ',') > strrpos($raw, '.')) {
+            $raw = str_replace('.', '', $raw);
+            $raw = str_replace(',', '.', $raw);
+        } else {
+            $raw = str_replace(',', '', $raw);
+        }
+    } elseif ($hasComma) {
+        $parts = explode(',', $raw);
+        $whole = array_shift($parts);
+        $cents = implode('', $parts);
+        $raw = $cents === '' ? $whole : $whole . '.' . $cents;
+    } elseif ($hasDot) {
+        $parts = explode('.', $raw);
+        if (count($parts) > 2) {
+            $raw = implode('', $parts);
+        } elseif (strlen((string) $parts[1]) === 3) {
+            $raw = $parts[0] . $parts[1];
+        }
+    }
+    if (!is_numeric($raw)) {
+        return null;
+    }
+    return round(max(0, min(99999, (float) $raw)), 2);
+}
+
+function catalog_resolve_status(array $raw): string
+{
+    $status = strtolower(catalog_clean_text($raw['status'] ?? '', 20));
+    if ($status === 'published' || $status === 'publicado') {
+        return 'published';
+    }
+    if ($status === 'draft' || $status === 'rascunho') {
+        return 'draft';
+    }
+    if (array_key_exists('active', $raw) && empty($raw['active'])) {
+        return 'draft';
+    }
+    return 'published';
+}
+
+function catalog_is_published(array $product): bool
+{
+    return catalog_resolve_status($product) === 'published';
+}
+
+function catalog_apply_status(array $product, string $status): array
+{
+    $product['status'] = $status === 'published' ? 'published' : 'draft';
+    $product['active'] = $product['status'] === 'published';
+    return $product;
+}
+
+function catalog_publish_blocker(array $product, array $categories): string
+{
+    if (($product['title'] ?? '') === '') {
+        return 'Informe o nome da peça.';
+    }
     $category = catalog_category_map($categories)[$product['category']] ?? null;
-    if (!$category || empty($category['active'])) return false;
-    $subId = $product['subcategory_id'] ?? '';
+    if (!$category || empty($category['active'])) {
+        return 'Selecione uma categoria ativa.';
+    }
+    $subId = (string) ($product['subcategory_id'] ?? '');
     if ($subId !== '') {
         $sub = catalog_category_map($category['subcategories'])[$subId] ?? null;
-        if (!$sub || empty($sub['active'])) return false;
+        if (!$sub || empty($sub['active'])) {
+            return 'Selecione uma subcategoria ativa ou deixe em branco.';
+        }
     }
-    return $product['title'] !== '' && $product['image'] !== '' && $product['description'] !== ''
-        && $product['alt'] !== '' && (float) $product['base_price'] > 0;
+    if (($product['image'] ?? '') === '') {
+        return 'Adicione a imagem principal.';
+    }
+    if (($product['description'] ?? '') === '') {
+        return 'Para publicar, preencha a breve descrição.';
+    }
+    if (($product['alt'] ?? '') === '') {
+        return 'Para publicar, preencha a descrição acessível da imagem.';
+    }
+    if ((float) ($product['base_price'] ?? 0) <= 0) {
+        return 'Para publicar, informe o valor inicial. Exemplo: 45,50.';
+    }
+    return '';
+}
+
+function catalog_public_ready(array $product, array $categories): bool
+{
+    return catalog_publish_blocker($product, $categories) === '';
 }
 
 function catalog_normalize_product(array $raw): array
@@ -119,6 +214,12 @@ function catalog_normalize_product(array $raw): array
             $gallery[] = $image;
         }
     }
+    $alt = catalog_clean_text($raw['alt'] ?? '', 180);
+    if ($alt === '') {
+        $alt = $title;
+    }
+    $price = catalog_parse_price($raw['base_price'] ?? 0);
+    $status = catalog_resolve_status($raw);
     return [
         'id' => $id,
         'title' => $title,
@@ -126,13 +227,14 @@ function catalog_normalize_product(array $raw): array
         'subcategory_id' => catalog_slug($raw['subcategory_id'] ?? ''),
         'category_label' => catalog_clean_text($raw['category_label'] ?? '', 50),
         'description' => catalog_clean_text($raw['description'] ?? '', 360),
-        'base_price' => round(max(0, min(99999, (float) ($raw['base_price'] ?? 0))), 2),
+        'base_price' => $price === null ? 0.0 : $price,
         'image' => catalog_public_image($raw['image'] ?? ''),
         'thumbnail' => catalog_public_image($raw['thumbnail'] ?? ($raw['image'] ?? '')),
-        'alt' => catalog_clean_text($raw['alt'] ?? $title, 180),
+        'alt' => $alt,
         'gallery' => array_values(array_unique($gallery)),
         'featured' => !empty($raw['featured']),
-        'active' => array_key_exists('active', $raw) ? !empty($raw['active']) : true,
+        'status' => $status,
+        'active' => $status === 'published',
         'position' => max(0, min(9999, (int) ($raw['position'] ?? 0))),
     ];
 }
@@ -195,7 +297,7 @@ function catalog_load_products(bool $includeInactive = false): array
         return $products;
     }
     return array_values(array_filter($products, static function (array $product) use ($document): bool {
-        return !empty($product['active']) && catalog_public_ready($product, $document['categories']);
+        return catalog_is_published($product) && catalog_public_ready($product, $document['categories']);
     }));
 }
 
@@ -218,10 +320,13 @@ function catalog_save_document(array $products, array $categories): array
             continue;
         }
         $product = catalog_normalize_product($raw);
-        if ($product['id'] === '' || $product['title'] === '' || !isset($categoryMap[$product['category']])) throw new RuntimeException('Produto ou categoria inválidos; nenhum dado foi salvo.');
-        if ($product['subcategory_id'] !== '' && !isset(catalog_category_map($categoryMap[$product['category']]['subcategories'])[$product['subcategory_id']])) throw new RuntimeException('Subcategoria inválida; nenhum dado foi salvo.');
-        if (!empty($product['active']) && !catalog_public_ready($product, $categories)) {
-            throw new RuntimeException('Complete descrição, imagem, texto acessível e preço maior que zero antes de publicar.');
+        if ($product['id'] === '' || $product['title'] === '' || !isset($categoryMap[$product['category']])) throw new RuntimeException('Informe o nome da peça e selecione uma categoria ativa.');
+        if ($product['subcategory_id'] !== '' && !isset(catalog_category_map($categoryMap[$product['category']]['subcategories'])[$product['subcategory_id']])) throw new RuntimeException('Selecione uma subcategoria ativa ou deixe em branco.');
+        if (catalog_is_published($product)) {
+            $blocker = catalog_publish_blocker($product, $categories);
+            if ($blocker !== '') {
+                throw new RuntimeException($blocker);
+            }
         }
         $normalized[$product['id']] = $product;
     }
