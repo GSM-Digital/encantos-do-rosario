@@ -1,0 +1,40 @@
+/* ======================================================================
+   G2 continuous corners — Encantos do Rosário
+   Converts G1 circular border-radius into Apple-style continuous corners
+   via CSS corner-shape. Borders, outlines, shadows, overflow clipping and
+   backdrop-filter follow the corner shape in supporting browsers.
+
+   Progressive enhancement:
+   - Chrome/Edge 139+, Safari/iOS Safari 27.3+, Firefox 165+: G2 squircles
+   - Older browsers ignore corner-shape and keep the existing G1 radii
+   - No clip-path / mask fallback: those would clip shadows and focus rings
+
+   True 1:1 circles keep corner-shape: round.
+   ====================================================================== */
+
+@supports (corner-shape: squircle) {
+  *,
+  *::before,
+  *::after {
+    corner-shape: squircle;
+  }
+
+  /* Intentional circles: FABs, icon buttons, status dots, decorative rings. */
+  .header-menu-toggle,
+  .artisan-placeholder-mark,
+  .artisan-image-label::before,
+  .faq-icon,
+  .site-footer::after,
+  .whatsapp-fab,
+  .product-selection-check,
+  .selection-fab-count,
+  .selection-close,
+  .lead-success-icon,
+  .cookie-switch__track::after,
+  .status::before,
+  .password-toggle,
+  .atomik-cursor-personalizado,
+  main::before {
+    corner-shape: round;
+  }
+}
