@@ -1,0 +1,90 @@
+.product-card-media[data-product-carousel] {
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: auto;
+  overflow: visible;
+  touch-action: pan-y;
+}
+.product-carousel-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #f5ede0;
+}
+.product-card-media .product-carousel-stage img,
+.product-card-media[data-product-carousel] img.product-carousel-image {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.product-carousel-nav {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .92);
+  color: #383531;
+  font-size: 22px;
+  line-height: 1;
+  transform: translateY(-50%);
+  box-shadow: 0 8px 20px rgba(56, 53, 49, .12);
+}
+.product-carousel-prev { left: 10px; }
+.product-carousel-next { right: 10px; }
+.product-carousel-dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.product-carousel-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .62);
+}
+.product-carousel-dot[aria-current="true"] {
+  width: 18px;
+  background: #fff;
+}
+.product-carousel-thumbs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  padding: 8px;
+  background: #f5ede0;
+}
+.product-carousel-thumb {
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: #fff;
+}
+.product-carousel-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.product-carousel-thumb[aria-current="true"] {
+  border-color: #61838d;
+}
+.product-card-media:not([data-product-carousel]) .product-carousel-nav,
+.product-card-media:not([data-product-carousel]) .product-carousel-dots,
+.product-card-media:not([data-product-carousel]) .product-carousel-thumbs {
+  display: none;
+}

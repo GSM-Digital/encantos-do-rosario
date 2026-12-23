@@ -20,7 +20,8 @@ pasta, bloqueia execução de scripts nela e preserva as fotos em atualizações
 
 ## Cadastro e taxonomia
 
-- O painel existente em `/gestao/` continua sendo o único ponto de escrita. **Salvar rascunho** guarda a peça sem mostrá-la no catálogo. **Publicar** deixa a peça visível. Foto principal, nome e categoria bastam para o rascunho. A subcategoria é opcional.
+- O painel existente em `/gestao/` continua sendo o único ponto de escrita. A lista de produtos fica na tela principal. Criar ou editar abre uma tela própria (`?acao=novo` ou `?editar=id`) com **← Voltar para produtos**. **Salvar rascunho** guarda a peça sem mostrá-la no catálogo. **Publicar** deixa a peça visível. De 1 a 5 fotos, nome e categoria bastam para o rascunho. A primeira foto é a capa (`image` e `thumbnail`); as demais ficam em `gallery`. A subcategoria é opcional. A categoria principal continua em `category`; categorias extras entram em `categories` e também aparecem nos filtros do catálogo.
+- Os arquivos `gestao.css`, `gestao.js` e `assets/corners.css` saem com `?v=` igual ao `filemtime`, para o celular buscar a versão nova depois do deploy.
 - Publicar exige descrição, preço maior que zero, imagem e categoria ativa. Se a descrição acessível da foto ficar vazia, o sistema usa o nome da peça. O valor aceita o formato brasileiro, como `45,50`.
 - O catálogo público lista somente peças com status `published`. Produtos antigos, sem esse campo, continuam publicados. Rascunhos já gravados como ocultos (`active` falso) continuam fora do catálogo.
 - O limite de cada foto é o menor valor entre `upload_max_filesize` e `post_max_size` do PHP. A mensagem da tela usa esse mesmo limite, em vez de um teto fixo de 6 MB.

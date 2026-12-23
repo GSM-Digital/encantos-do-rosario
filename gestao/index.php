@@ -13,6 +13,30 @@ function admin_escape($value): string
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+function admin_asset_url(string $href, string $file): string
+{
+    $version = is_file($file) ? (string) filemtime($file) : (string) time();
+    return $href . '?v=' . rawurlencode($version);
+}
+
+function admin_max_photos(): int
+{
+    return 5;
+}
+
+function admin_product_photos(array $product): array
+{
+    return catalog_product_photos($product);
+}
+
+function admin_editor_url(string $id = '', bool $isNew = false): string
+{
+    if ($isNew || $id === '') {
+        return './?acao=novo';
+    }
+    return './?editar=' . rawurlencode($id);
+}
+
 function admin_load_config(): array
 {
     $custom = getenv('ENCANTOS_ADMIN_CONFIG');
@@ -245,22 +269,49 @@ function admin_delete_uploaded_files(array $paths, array $keep): void
     }
 }
 
-function admin_gallery_files(): array
+function admin_uploaded_files(string $field): array
 {
-    if (!isset($_FILES['gallery']) || !is_array($_FILES['gallery']['name'] ?? null)) {
+    if (!isset($_FILES[$field])) {
         return [];
     }
+    $bag = $_FILES[$field];
+    if (!is_array($bag['name'] ?? null)) {
+        return [[
+            'name' => $bag['name'] ?? '',
+            'type' => $bag['type'] ?? '',
+            'tmp_name' => $bag['tmp_name'] ?? '',
+            'error' => $bag['error'] ?? UPLOAD_ERR_NO_FILE,
+            'size' => $bag['size'] ?? 0,
+        ]];
+    }
     $files = [];
-    foreach ($_FILES['gallery']['name'] as $index => $name) {
+    foreach ($bag['name'] as $index => $name) {
         $files[] = [
             'name' => $name,
-            'type' => $_FILES['gallery']['type'][$index] ?? '',
-            'tmp_name' => $_FILES['gallery']['tmp_name'][$index] ?? '',
-            'error' => $_FILES['gallery']['error'][$index] ?? UPLOAD_ERR_NO_FILE,
-            'size' => $_FILES['gallery']['size'][$index] ?? 0,
+            'type' => $bag['type'][$index] ?? '',
+            'tmp_name' => $bag['tmp_name'][$index] ?? '',
+            'error' => $bag['error'][$index] ?? UPLOAD_ERR_NO_FILE,
+            'size' => $bag['size'][$index] ?? 0,
         ];
     }
     return $files;
+}
+
+function admin_gallery_files(): array
+{
+    return admin_uploaded_files('gallery');
+}
+
+function admin_posted_extra_categories(): array
+{
+    $ids = [];
+    foreach ((array) ($_POST['extra_categories'] ?? []) as $item) {
+        $id = catalog_slug($item);
+        if ($id !== '' && !in_array($id, $ids, true)) {
+            $ids[] = $id;
+        }
+    }
+    return $ids;
 }
 
 $error = '';
@@ -272,7 +323,7 @@ $isAuthenticated = !empty($_SESSION['admin_authenticated']);
 $postTooLarge = admin_request_exceeds_post_max();
 
 if ($postTooLarge) {
-    $error = 'O envio passou do limite de ' . admin_upload_limit_label() . '. Escolha uma imagem menor e preencha o formulário de novo.';
+    $error = 'O envio passou do limite do servidor. Cada foto deve ter no máximo ' . admin_upload_limit_label() . '. Escolha arquivos menores e envie de novo. Os dados já salvos da peça foram preservados.';
 }
 
 if (!$postTooLarge && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'login') {
@@ -411,7 +462,7 @@ if (!$postTooLarge && $isAuthenticated && ($_SERVER['REQUEST_METHOD'] ?? '') ===
                 if ($parent !== '' && !isset(catalog_category_map($categoryMap[$parent]['subcategories'])[$id])) throw new RuntimeException('Subcategoria não encontrada.');
                 foreach ($categories as &$category) {
                     if ($parent === '' && $category['id'] === $id) {
-                        if (!$active) foreach ($products as $product) if ($product['category'] === $id && $product['active']) throw new RuntimeException('Oculte os produtos publicados antes de desativar a categoria.');
+                        if (!$active) foreach ($products as $product) if (catalog_product_has_category($product, $id) && $product['active']) throw new RuntimeException('Oculte os produtos publicados antes de desativar a categoria.');
                         $category['name'] = $name; $category['active'] = $active;
                     }
                     if ($parent !== '' && $category['id'] === $parent) {
@@ -467,40 +518,101 @@ if (!$postTooLarge && $isAuthenticated && ($_SERVER['REQUEST_METHOD'] ?? '') ===
                     $subMap = catalog_category_map($categoryMap[$category]['subcategories']);
                     if (!isset($subMap[$subcategory]) || empty($subMap[$subcategory]['active'])) throw new RuntimeException('Selecione uma subcategoria ativa ou deixe em branco.');
                 }
+                $extraCategories = [];
+                foreach (admin_posted_extra_categories() as $extraId) {
+                    if ($extraId === $category) continue;
+                    if (!isset($categoryMap[$extraId]) || empty($categoryMap[$extraId]['active'])) {
+                        throw new RuntimeException('Selecione apenas categorias extras ativas.');
+                    }
+                    $extraCategories[] = $extraId;
+                }
                 $price = catalog_parse_price($_POST['base_price'] ?? '');
                 if ($price === null) throw new RuntimeException('O valor inicial não está no formato esperado. Exemplo: 45,50.');
                 $description = catalog_clean_text($_POST['description'] ?? '', 360);
                 $publishMode = ((string) ($_POST['publish_mode'] ?? '')) === 'published' ? 'published' : 'draft';
                 if ($publishMode === 'published' && $description === '') throw new RuntimeException('Para publicar, preencha a breve descrição.');
                 if ($publishMode === 'published' && $price <= 0) throw new RuntimeException('Para publicar, informe o valor inicial. Exemplo: 45,50.');
-                $image = (string) ($existing['image'] ?? '');
-                $uploadedCover = admin_upload_image(is_array($_FILES['cover'] ?? null) ? $_FILES['cover'] : [], 'imagem principal');
-                if ($uploadedCover !== '') {
-                    $orphanUploads[] = $uploadedCover;
-                    $image = $uploadedCover;
-                }
-                if ($image === '') throw new RuntimeException('Adicione a imagem principal.');
-                $removed = array_map('strval', (array) ($_POST['remove_gallery'] ?? []));
-                $gallery = array_values(array_filter((array) ($existing['gallery'] ?? []), static function ($path) use ($removed): bool {
-                    return !in_array((string) $path, $removed, true);
-                }));
-                foreach (admin_gallery_files() as $file) {
-                    $uploaded = admin_upload_image($file, 'imagem da galeria');
-                    if ($uploaded !== '') {
-                        $orphanUploads[] = $uploaded;
-                        $gallery[] = $uploaded;
+                $keptPhotos = $existing ? admin_product_photos($existing) : [];
+                $order = array_map('strval', (array) ($_POST['photo_order'] ?? []));
+                $newFiles = admin_uploaded_files('photos_new');
+                $photos = [];
+                $newIndex = 0;
+                if ($order) {
+                    foreach ($order as $token) {
+                        if (count($photos) >= admin_max_photos()) {
+                            throw new RuntimeException('Cada peça pode ter no máximo 5 fotos.');
+                        }
+                        if ($token === '__new__') {
+                            $file = $newFiles[$newIndex] ?? ['error' => UPLOAD_ERR_NO_FILE];
+                            $newIndex++;
+                            $uploaded = admin_upload_image($file, 'foto da peça');
+                            if ($uploaded === '') {
+                                throw new RuntimeException('Não foi possível receber uma das fotos novas. Escolha os arquivos outra vez.');
+                            }
+                            $orphanUploads[] = $uploaded;
+                            $photos[] = $uploaded;
+                            continue;
+                        }
+                        $safe = catalog_public_image($token);
+                        if ($safe === '' || !in_array($safe, $keptPhotos, true) || in_array($safe, $photos, true)) {
+                            throw new RuntimeException('Uma das fotos desta peça não pôde ser reconhecida. Recarregue a página e tente de novo.');
+                        }
+                        $photos[] = $safe;
+                    }
+                    while ($newIndex < count($newFiles)) {
+                        $uploaded = admin_upload_image($newFiles[$newIndex], 'foto da peça');
+                        $newIndex++;
+                        if ($uploaded !== '') {
+                            $orphanUploads[] = $uploaded;
+                            if (count($photos) >= admin_max_photos()) {
+                                throw new RuntimeException('Cada peça pode ter no máximo 5 fotos.');
+                            }
+                            $photos[] = $uploaded;
+                        }
+                    }
+                } else {
+                    $image = (string) ($existing['image'] ?? '');
+                    $uploadedCover = admin_upload_image(is_array($_FILES['cover'] ?? null) ? $_FILES['cover'] : [], 'imagem principal');
+                    if ($uploadedCover !== '') {
+                        $orphanUploads[] = $uploadedCover;
+                        $image = $uploadedCover;
+                    }
+                    if ($image !== '') {
+                        $photos[] = $image;
+                    }
+                    $removed = array_map('strval', (array) ($_POST['remove_gallery'] ?? []));
+                    foreach ((array) ($existing['gallery'] ?? []) as $galleryImage) {
+                        if (!in_array((string) $galleryImage, $removed, true) && !in_array((string) $galleryImage, $photos, true)) {
+                            $photos[] = (string) $galleryImage;
+                        }
+                    }
+                    foreach (admin_gallery_files() as $file) {
+                        $uploaded = admin_upload_image($file, 'foto da peça');
+                        if ($uploaded !== '') {
+                            $orphanUploads[] = $uploaded;
+                            $photos[] = $uploaded;
+                        }
                     }
                 }
+                $photos = array_values(array_unique($photos));
+                if (!$photos) throw new RuntimeException('Adicione pelo menos uma foto da peça.');
+                if (count($photos) > admin_max_photos()) throw new RuntimeException('Cada peça pode ter no máximo 5 fotos.');
+                $image = $photos[0];
+                $gallery = array_slice($photos, 1);
+                $thumbnail = (($existing['image'] ?? '') === $image && !empty($existing['thumbnail']))
+                    ? (string) $existing['thumbnail']
+                    : $image;
                 $raw = [
                     'id' => $id,
                     'title' => $title,
                     'category' => $category,
+                    'categories' => array_values(array_unique(array_merge([$category], $extraCategories))),
                     'subcategory_id' => $subcategory,
                     'category_label' => $existing['category_label'] ?? '',
                     'description' => $description,
                     'base_price' => $price,
                     'image' => $image,
-                    'thumbnail' => $uploadedCover !== '' ? $uploadedCover : ($existing['thumbnail'] ?? $image),
+                    'thumbnail' => $thumbnail,
                     'alt' => $_POST['alt'] ?? '',
                     'gallery' => $gallery,
                     'featured' => !empty($_POST['featured']),
@@ -512,15 +624,23 @@ if (!$postTooLarge && $isAuthenticated && ($_SERVER['REQUEST_METHOD'] ?? '') ===
                     $blocker = catalog_publish_blocker($product, $categories);
                     if ($blocker !== '') throw new RuntimeException($blocker);
                 }
+                $previousPaths = $existing ? admin_product_image_paths($existing) : [];
                 if (isset($map[$existingId])) {
                     $products[$map[$existingId]] = $product;
                 } else {
                     $products[] = $product;
                 }
                 catalog_save_document($products, $categories);
+                $keep = [];
+                foreach ($products as $keptProduct) {
+                    foreach (admin_product_image_paths($keptProduct) as $path) {
+                        $keep[] = $path;
+                    }
+                }
+                admin_delete_uploaded_files($previousPaths, $keep);
                 $orphanUploads = [];
                 $savedFlag = $publishMode === 'published' ? 'published' : 'draft';
-                header('Location: ./?edit=' . rawurlencode($id) . '&saved=' . $savedFlag);
+                header('Location: ' . admin_editor_url($id) . '&saved=' . $savedFlag);
                 exit;
             }
         } catch (Throwable $exception) {
@@ -546,7 +666,7 @@ if (!$isAuthenticated):
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#383531">
   <title>Gestão — Encantos do Rosário</title>
   <link rel="icon" href="../assets/favicon-encantos-do-rosario.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&amp;family=DM+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"><link rel="stylesheet" href="gestao.css"><link rel="stylesheet" href="../assets/corners.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&amp;family=DM+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"><link rel="stylesheet" href="<?= admin_escape(admin_asset_url('gestao.css', __DIR__ . '/gestao.css')) ?>"><link rel="stylesheet" href="<?= admin_escape(admin_asset_url('../assets/corners.css', dirname(__DIR__) . '/assets/corners.css')) ?>">
 </head>
 <body class="login-page">
   <main class="login-card">
@@ -564,16 +684,27 @@ if (!$isAuthenticated):
       <button class="btn btn-primary login-submit" type="submit" <?= admin_configured($adminConfig) ? '' : 'disabled' ?>>Acessar gestão</button>
     </form>
   </main>
-  <script src="gestao.js" defer></script>
+  <script src="<?= admin_escape(admin_asset_url('gestao.js', __DIR__ . '/gestao.js')) ?>" defer></script>
 </body></html>
 <?php exit; endif;
+
+if (!$editorError && isset($_GET['new'])) {
+    header('Location: ./?acao=novo');
+    exit;
+}
+if (!$editorError && isset($_GET['edit'])) {
+    header('Location: ./?editar=' . rawurlencode(catalog_slug($_GET['edit'])));
+    exit;
+}
 
 $document = catalog_load_document();
 $products = $document['products'];
 $categories = $document['categories'];
 $categoryMap = catalog_category_map($categories);
-$editId = catalog_slug($_GET['edit'] ?? '');
+$isNewEditor = ((string) ($_GET['acao'] ?? '')) === 'novo';
+$editId = catalog_slug($_GET['editar'] ?? '');
 $editing = null;
+$showEditor = false;
 if ($editorError) {
     $existingId = catalog_slug($_POST['existing_id'] ?? '');
     if ($existingId !== '') {
@@ -587,15 +718,21 @@ if ($editorError) {
     if (!is_array($editing)) {
         $editing = catalog_normalize_product(['status' => 'draft', 'featured' => false, 'position' => count($products) + 1]);
     }
-} else {
+    $showEditor = true;
+    $isNewEditor = ($editing['id'] ?? '') === '';
+} elseif ($isNewEditor) {
+    $editing = catalog_normalize_product(['status' => 'draft', 'featured' => false, 'position' => count($products) + 1]);
+    $showEditor = true;
+} elseif ($editId !== '') {
     foreach ($products as $product) {
         if ($product['id'] === $editId) {
             $editing = $product;
+            $showEditor = true;
             break;
         }
     }
-    if (isset($_GET['new'])) {
-        $editing = catalog_normalize_product(['status' => 'draft', 'featured' => false, 'position' => count($products) + 1]);
+    if (!$showEditor) {
+        $error = 'Produto não encontrado.';
     }
 }
 if ($error === '') {
@@ -616,6 +753,9 @@ $form = [
     'title' => (string) ($editing['title'] ?? ''),
     'category' => (string) ($editing['category'] ?? ''),
     'new_category' => '',
+    'extra_categories' => array_values(array_filter((array) ($editing['categories'] ?? []), static function ($id) use ($editing) {
+        return (string) $id !== (string) ($editing['category'] ?? '');
+    })),
     'subcategory_id' => (string) ($editing['subcategory_id'] ?? ''),
     'new_subcategory' => '',
     'description' => (string) ($editing['description'] ?? ''),
@@ -625,10 +765,12 @@ $form = [
     'featured' => !empty($editing['featured']),
     'remove_gallery' => [],
 ];
+$editorPhotos = is_array($editing) ? admin_product_photos($editing) : [];
 if ($editorError) {
     $form['title'] = (string) ($_POST['title'] ?? '');
     $form['category'] = (string) ($_POST['category'] ?? '');
     $form['new_category'] = (string) ($_POST['new_category'] ?? '');
+    $form['extra_categories'] = admin_posted_extra_categories();
     $form['subcategory_id'] = (string) ($_POST['subcategory_id'] ?? '');
     $form['new_subcategory'] = (string) ($_POST['new_subcategory'] ?? '');
     $form['description'] = (string) ($_POST['description'] ?? '');
@@ -637,10 +779,20 @@ if ($editorError) {
     $form['position'] = (string) ($_POST['position'] ?? $form['position']);
     $form['featured'] = !empty($_POST['featured']);
     $form['remove_gallery'] = array_map('strval', (array) ($_POST['remove_gallery'] ?? []));
+    $restoredPhotos = [];
+    foreach (array_map('strval', (array) ($_POST['photo_order'] ?? [])) as $token) {
+        $safe = catalog_public_image($token);
+        if ($safe !== '' && !in_array($safe, $restoredPhotos, true)) {
+            $restoredPhotos[] = $safe;
+        }
+    }
+    if ($restoredPhotos) {
+        $editorPhotos = $restoredPhotos;
+    }
 }
 $editorAction = is_array($editing) && ($editing['id'] ?? '') !== ''
-    ? '?edit=' . rawurlencode((string) $editing['id'])
-    : '?new=1';
+    ? admin_editor_url((string) $editing['id'])
+    : admin_editor_url('', true);
 $editorHeading = 'Adicionar uma nova peça';
 if ($form['title'] !== '') {
     $editorHeading = $form['title'];
@@ -649,23 +801,66 @@ if ($form['title'] !== '') {
 }
 $categoryLabels = ['todos' => 'Todos'];
 foreach ($categories as $category) $categoryLabels[$category['id']] = $category['name'];
+$gestaoCss = admin_asset_url('gestao.css', __DIR__ . '/gestao.css');
+$gestaoJs = admin_asset_url('gestao.js', __DIR__ . '/gestao.js');
+$cornersCss = admin_asset_url('../assets/corners.css', dirname(__DIR__) . '/assets/corners.css');
+$pageTitle = $showEditor
+    ? (($editing['id'] ?? '') !== '' ? 'Editar peça — Gestão Encantos do Rosário' : 'Nova peça — Gestão Encantos do Rosário')
+    : 'Produtos — Gestão Encantos do Rosário';
 ?>
 <!doctype html>
 <html lang="pt-BR"><head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#383531">
-  <title>Produtos — Gestão Encantos do Rosário</title><link rel="icon" href="../assets/favicon-encantos-do-rosario.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&amp;family=DM+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"><link rel="stylesheet" href="gestao.css"><link rel="stylesheet" href="../assets/corners.css">
-</head><body>
+  <title><?= admin_escape($pageTitle) ?></title><link rel="icon" href="../assets/favicon-encantos-do-rosario.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&amp;family=DM+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"><link rel="stylesheet" href="<?= admin_escape($gestaoCss) ?>"><link rel="stylesheet" href="<?= admin_escape($cornersCss) ?>">
+</head><body class="<?= $showEditor ? 'is-editor-page' : 'is-list-page' ?>">
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 <div class="admin-shell">
   <aside class="admin-sidebar">
     <a class="admin-brand" href="./">Encantos do Rosário<small>Gestão</small></a>
-    <nav class="admin-nav" aria-label="Gestão"><a href="./" aria-current="true">Produtos</a><a href="#taxonomia">Categorias</a><a href="../catalogo.html" target="_blank" rel="noopener">Visualizar catálogo ↗</a></nav>
+    <nav class="admin-nav" aria-label="Gestão"><a href="./" <?= $showEditor ? '' : 'aria-current="true"' ?>>Produtos</a><?php if (!$showEditor): ?><a href="#taxonomia">Categorias</a><?php endif; ?><a href="../catalogo.html" target="_blank" rel="noopener">Visualizar catálogo ↗</a></nav>
     <form class="admin-sidebar-footer" method="post"><input type="hidden" name="csrf" value="<?= admin_escape($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="logout"><button class="admin-logout" type="submit">Sair</button></form>
   </aside>
   <main class="admin-main" id="conteudo">
-    <header class="admin-topbar"><div><p class="eyebrow">Catálogo</p><h1 class="admin-title">Produtos</h1><p class="admin-intro">Cadastre a peça com nome, categoria e foto. A subcategoria é opcional. Salve como rascunho para continuar depois, ou publique para ela aparecer no catálogo.</p></div><a class="btn btn-primary" href="?new=1#editor">+ Adicionar produto</a></header>
-    <?php if ($error !== ''): ?><p class="notice notice-error" role="alert"><?= admin_escape($error) ?></p><?php elseif ($notice !== ''): ?><p class="notice notice-success" role="status"><?= admin_escape($notice) ?><?php if (in_array((string) ($_GET['saved'] ?? ''), ['draft', 'published', 'product'], true)): ?> <a href="?new=1#editor">Cadastrar a próxima peça →</a><?php endif; ?><?php if ((string) ($_GET['saved'] ?? '') === 'published'): ?> <a href="../catalogo.html" target="_blank" rel="noopener">Ver no catálogo →</a><?php endif; ?></p><?php endif; ?>
+    <?php if ($showEditor && is_array($editing)): ?>
+    <p class="editor-back"><a class="btn btn-secondary" href="./">← Voltar para produtos</a></p>
+    <section class="editor editor-page" id="editor" aria-labelledby="editor-title">
+      <header class="editor-header"><div><p class="eyebrow"><?= ($editing['id'] ?? '') !== '' ? 'Editar produto' : 'Novo produto' ?></p><h1 class="editor-title" id="editor-title"><?= admin_escape($editorHeading) ?></h1></div></header>
+      <?php if ($error !== ''): ?><p class="notice notice-error" role="alert"><?= admin_escape($error) ?></p><?php elseif ($notice !== ''): ?><p class="notice notice-success" role="status"><?= admin_escape($notice) ?><?php if ((string) ($_GET['saved'] ?? '') === 'published'): ?> <a href="../catalogo.html" target="_blank" rel="noopener">Ver no catálogo →</a><?php endif; ?> <a href="./?acao=novo">Cadastrar a próxima peça →</a></p><?php endif; ?>
+      <p class="editor-progress" role="status" data-progress>Nome, categoria e foto. A subcategoria é opcional.</p>
+      <form method="post" action="<?= admin_escape($editorAction) ?>" enctype="multipart/form-data" data-editor-form data-upload-limit="<?= (int) $uploadLimitBytes ?>" data-upload-limit-label="<?= admin_escape($uploadLimitLabel) ?>" data-max-photos="<?= (int) admin_max_photos() ?>">
+        <input type="hidden" name="MAX_FILE_SIZE" value="<?= (int) $uploadLimitBytes ?>">
+        <input type="hidden" name="csrf" value="<?= admin_escape($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="save"><input type="hidden" name="existing_id" value="<?= admin_escape($editing['id'] ?? '') ?>">
+        <p data-form-error hidden></p>
+        <div class="photo-editor" data-photo-editor>
+          <div class="photo-editor-head">
+            <p class="field-label">Fotos da peça</p>
+            <p class="help">De 1 a 5 fotos. A primeira é a capa. Toque em “Capa” para escolher outra. Cada foto até <?= admin_escape($uploadLimitLabel) ?>.</p>
+          </div>
+          <div class="photo-grid" data-photo-grid></div>
+          <input class="photo-picker" id="photo-picker" type="file" accept="image/jpeg,image/png,image/webp" multiple data-photo-picker>
+          <div data-photo-fields></div>
+          <p class="help">JPG, PNG ou WebP, de preferência quadradas com 1200 × 1200 px. Se o salvamento falhar, escolha as fotos novas outra vez.</p>
+        </div>
+        <div class="form-grid editor-fields">
+          <div class="field field-full"><label for="title">Nome da peça</label><input class="input" id="title" name="title" value="<?= admin_escape($form['title']) ?>" required maxlength="100" data-preview-title></div>
+          <div class="field field-full"><label for="description">Breve descrição</label><textarea class="input" id="description" name="description" maxlength="360"><?= admin_escape($form['description']) ?></textarea><p class="help">Texto exibido no card da Home e do Catálogo. Obrigatório para publicar.</p></div>
+          <div class="field"><label for="base-price">Valor inicial</label><input class="input" id="base-price" name="base_price" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="20" placeholder="R$ 0,00" value="<?= admin_escape($form['price']) ?>" data-price-input><p class="help">Use vírgula nos centavos, como 45,50. Obrigatório para publicar.</p></div>
+          <div class="field"><label for="category">Categoria principal</label><select class="input" id="category" name="category" required data-category-select><option value="">Escolha uma categoria</option><?php foreach ($categories as $category): if ($category['active'] || $form['category'] === $category['id'] || ($editing['category'] ?? '') === $category['id']): ?><option value="<?= admin_escape($category['id']) ?>" <?= $form['category'] === $category['id'] ? 'selected' : '' ?>><?= admin_escape($category['name']) ?></option><?php endif; endforeach; ?><option value="__new" <?= $form['category'] === '__new' ? 'selected' : '' ?>>+ Criar categoria</option></select><input class="input" name="new_category" maxlength="60" placeholder="Nome da nova categoria" value="<?= admin_escape($form['new_category']) ?>" data-new-category <?= $form['category'] === '__new' ? 'required' : 'hidden' ?>></div>
+          <div class="field"><label for="subcategory">Subcategoria</label><select class="input" id="subcategory" name="subcategory_id" data-subcategory-select><option value="">Sem subcategoria</option><option value="__new">+ Criar subcategoria</option></select><input class="input" name="new_subcategory" maxlength="60" placeholder="Nome da nova subcategoria" value="<?= admin_escape($form['new_subcategory']) ?>" data-new-subcategory <?= $form['subcategory_id'] === '__new' ? 'required' : 'hidden' ?>><p class="help">Opcional. A subcategoria vale para a categoria principal.</p><?php if (!empty($editing['category_label']) && empty($editing['subcategory_id']) && $form['subcategory_id'] === ''): ?><p class="help">Rótulo antigo preservado: <?= admin_escape($editing['category_label']) ?>. Escolha uma subcategoria só se quiser substituí-lo.</p><?php endif; ?></div>
+          <div class="field field-full"><span class="field-label">Também aparece em</span><div class="checks extra-categories" data-extra-categories><?php foreach ($categories as $category): if (!$category['active'] && !in_array($category['id'], $form['extra_categories'], true)) continue; ?><label class="check" data-extra-category="<?= admin_escape($category['id']) ?>" <?= $form['category'] === $category['id'] ? 'hidden' : '' ?>><input type="checkbox" name="extra_categories[]" value="<?= admin_escape($category['id']) ?>" <?= in_array($category['id'], $form['extra_categories'], true) ? 'checked' : '' ?> <?= $form['category'] === $category['id'] ? 'disabled' : '' ?>> <?= admin_escape($category['name']) ?></label><?php endforeach; ?></div><p class="help">Opcional. A peça continua com a categoria principal e também entra nesses filtros do catálogo.</p></div>
+          <div class="field"><label for="position">Ordem</label><input class="input" id="position" name="position" type="number" min="0" max="9999" value="<?= admin_escape($form['position']) ?>"></div>
+          <div class="field field-full"><label for="alt">Descrição acessível da imagem</label><input class="input" id="alt" name="alt" value="<?= admin_escape($form['alt']) ?>" maxlength="180"><p class="help">Opcional. Se ficar em branco, usamos o nome da peça.</p></div>
+          <div class="field field-full"><span class="field-label">Destaque</span><div class="checks"><label class="check"><input type="checkbox" name="featured" value="1" <?= $form['featured'] ? 'checked' : '' ?>> Destaque na Home</label></div></div>
+        </div>
+        <div class="piece-preview"><strong data-live-title><?= admin_escape($form['title'] !== '' ? $form['title'] : 'Nome da peça') ?></strong><span data-live-category><?= admin_escape($categoryLabels[$form['category']] ?? ($form['category'] === '__new' ? ($form['new_category'] !== '' ? $form['new_category'] : 'Nova categoria') : 'Categoria')) ?></span></div>
+        <p class="help editor-save-help">Rascunho fica guardado aqui e não aparece no catálogo. Publicar mostra a peça no site.</p>
+        <div class="editor-actions"><a class="btn btn-secondary" href="./">Cancelar</a><button class="btn btn-secondary" type="submit" name="publish_mode" value="draft">Salvar rascunho</button><button class="btn btn-primary" type="submit" name="publish_mode" value="published">Publicar</button></div>
+      </form>
+    </section>
+    <?php else: ?>
+    <header class="admin-topbar"><div><p class="eyebrow">Catálogo</p><h1 class="admin-title">Produtos</h1><p class="admin-intro">Cadastre a peça com nome, categoria e fotos. A subcategoria é opcional. Salve como rascunho para continuar depois, ou publique para ela aparecer no catálogo.</p></div><a class="btn btn-primary" href="./?acao=novo">+ Adicionar produto</a></header>
+    <?php if ($error !== ''): ?><p class="notice notice-error" role="alert"><?= admin_escape($error) ?></p><?php elseif ($notice !== ''): ?><p class="notice notice-success" role="status"><?= admin_escape($notice) ?></p><?php endif; ?>
     <nav class="category-tabs" aria-label="Filtrar produtos">
       <?php foreach ($categoryLabels as $key => $label): ?>
       <button class="category-tab" type="button" data-admin-filter="<?= admin_escape($key) ?>" aria-pressed="<?= $key === 'todos' ? 'true' : 'false' ?>"><?= admin_escape($label) ?></button>
@@ -678,51 +873,19 @@ foreach ($categories as $category) $categoryLabels[$category['id']] = $category[
       <div class="catalog-row catalog-row-head" role="row"><span>Imagem</span><span>Produto</span><span>Categoria</span><span>Valor inicial</span><span>Status</span><span>Ações</span></div>
       <?php if (!$products): ?><div class="empty-admin">Nenhum produto cadastrado.</div><?php endif; ?>
       <?php foreach ($products as $product): ?>
-      <article class="catalog-row" role="row" data-admin-product data-category="<?= admin_escape($product['category']) ?>" data-subcategory="<?= admin_escape($product['subcategory_id']) ?>">
+      <article class="catalog-row" role="row" data-admin-product data-category="<?= admin_escape($product['category']) ?>" data-categories="<?= admin_escape(implode(',', $product['categories'] ?? [$product['category']])) ?>" data-subcategory="<?= admin_escape($product['subcategory_id']) ?>">
         <img class="catalog-thumb" src="../<?= admin_escape($product['thumbnail'] ?: $product['image']) ?>" alt="">
         <div class="catalog-name"><label class="product-select"><input form="bulk-form" type="checkbox" name="ids[]" value="<?= admin_escape($product['id']) ?>"> <strong><?= admin_escape($product['title']) ?></strong></label><small><?= admin_escape($product['subcategory_id'] !== '' ? (catalog_category_map($categoryMap[$product['category']]['subcategories'] ?? [])[$product['subcategory_id']]['name'] ?? '') : ($product['category_label'] !== '' ? $product['category_label'] : ($categoryLabels[$product['category']] ?? ''))) ?></small></div>
-        <span class="catalog-meta"><?= admin_escape($categoryLabels[$product['category']] ?? $product['category']) ?></span>
+        <span class="catalog-meta"><?= admin_escape(implode(' · ', array_map(static function ($id) use ($categoryLabels) { return $categoryLabels[$id] ?? $id; }, $product['categories'] ?? [$product['category']]))) ?></span>
         <strong><?= (float) $product['base_price'] > 0 ? 'R$ ' . number_format((float) $product['base_price'], 2, ',', '.') : 'A definir' ?></strong>
         <span class="status <?= catalog_is_published($product) ? 'is-active' : '' ?>"><?= catalog_is_published($product) ? 'Publicado' : 'Rascunho' ?></span>
-        <div class="row-actions"><a class="icon-btn" href="?edit=<?= rawurlencode($product['id']) ?>#editor" aria-label="Editar <?= admin_escape($product['title']) ?>">✎</a><form method="post" data-confirm-archive><input type="hidden" name="csrf" value="<?= admin_escape($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="toggle"><input type="hidden" name="id" value="<?= admin_escape($product['id']) ?>"><button class="text-action" type="submit" aria-label="<?= catalog_is_published($product) ? 'Ocultar' : 'Publicar' ?> <?= admin_escape($product['title']) ?>"><?= catalog_is_published($product) ? 'Ocultar' : 'Publicar' ?></button></form></div>
+        <div class="row-actions"><a class="icon-btn" href="<?= admin_escape(admin_editor_url($product['id'])) ?>" aria-label="Editar <?= admin_escape($product['title']) ?>">✎</a><form method="post" data-confirm-archive><input type="hidden" name="csrf" value="<?= admin_escape($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="toggle"><input type="hidden" name="id" value="<?= admin_escape($product['id']) ?>"><button class="text-action" type="submit" aria-label="<?= catalog_is_published($product) ? 'Ocultar' : 'Publicar' ?> <?= admin_escape($product['title']) ?>"><?= catalog_is_published($product) ? 'Ocultar' : 'Publicar' ?></button></form></div>
       </article>
       <?php endforeach; ?>
     </div>
-
-    <?php if (is_array($editing)): ?>
-    <section class="editor" id="editor" aria-labelledby="editor-title">
-      <header class="editor-header"><div><p class="eyebrow"><?= $editing['id'] ? 'Editar produto' : 'Novo produto' ?></p><h2 class="editor-title" id="editor-title"><?= admin_escape($editorHeading) ?></h2></div><a class="btn btn-secondary" href="./">Fechar</a></header>
-      <p class="editor-progress" role="status" data-progress>Nome, categoria e foto. A subcategoria é opcional.</p>
-      <form method="post" action="<?= admin_escape($editorAction) ?>" enctype="multipart/form-data" data-editor-form data-upload-limit="<?= (int) $uploadLimitBytes ?>" data-upload-limit-label="<?= admin_escape($uploadLimitLabel) ?>">
-        <input type="hidden" name="MAX_FILE_SIZE" value="<?= (int) $uploadLimitBytes ?>">
-        <input type="hidden" name="csrf" value="<?= admin_escape($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="save"><input type="hidden" name="existing_id" value="<?= admin_escape($editing['id']) ?>"><input type="hidden" name="current_image" value="<?= admin_escape($editing['image']) ?>"><input type="hidden" name="current_thumbnail" value="<?= admin_escape($editing['thumbnail']) ?>">
-        <p data-form-error hidden></p>
-        <div class="editor-grid"><div class="form-grid">
-          <div class="field field-full"><label for="title">Nome da peça</label><input class="input" id="title" name="title" value="<?= admin_escape($form['title']) ?>" required maxlength="100" data-preview-title></div>
-          <div class="field"><label for="category">Categoria</label><select class="input" id="category" name="category" required data-category-select><option value="">Escolha uma categoria</option><?php foreach ($categories as $category): if ($category['active'] || $form['category'] === $category['id'] || $editing['category'] === $category['id']): ?><option value="<?= admin_escape($category['id']) ?>" <?= $form['category'] === $category['id'] ? 'selected' : '' ?>><?= admin_escape($category['name']) ?></option><?php endif; endforeach; ?><option value="__new" <?= $form['category'] === '__new' ? 'selected' : '' ?>>+ Criar categoria</option></select><input class="input" name="new_category" maxlength="60" placeholder="Nome da nova categoria" value="<?= admin_escape($form['new_category']) ?>" data-new-category <?= $form['category'] === '__new' ? 'required' : 'hidden' ?>></div>
-          <div class="field"><label for="subcategory">Subcategoria</label><select class="input" id="subcategory" name="subcategory_id" data-subcategory-select><option value="">Sem subcategoria</option><option value="__new">+ Criar subcategoria</option></select><input class="input" name="new_subcategory" maxlength="60" placeholder="Nome da nova subcategoria" value="<?= admin_escape($form['new_subcategory']) ?>" data-new-subcategory <?= $form['subcategory_id'] === '__new' ? 'required' : 'hidden' ?>><p class="help">Opcional. Sem subcategoria, a peça aparece na categoria escolhida.</p><?php if ($editing['category_label'] && !$editing['subcategory_id'] && $form['subcategory_id'] === ''): ?><p class="help">Rótulo antigo preservado: <?= admin_escape($editing['category_label']) ?>. Escolha uma subcategoria só se quiser substituí-lo.</p><?php endif; ?></div>
-          <details class="advanced field-full" <?= $editorError ? 'open' : '' ?>><summary>Detalhes para publicar</summary><div class="form-grid">
-          <div class="field field-full"><label for="description">Breve descrição</label><textarea class="input" id="description" name="description" maxlength="360"><?= admin_escape($form['description']) ?></textarea><p class="help">Texto exibido no card da Home e do Catálogo. Obrigatório para publicar.</p></div>
-          <div class="field"><label for="base-price">Valor inicial</label><input class="input" id="base-price" name="base_price" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="20" placeholder="R$ 0,00" value="<?= admin_escape($form['price']) ?>" data-price-input><p class="help">Use vírgula nos centavos, como 45,50. Obrigatório para publicar.</p></div>
-          <div class="field"><label for="position">Ordem</label><input class="input" id="position" name="position" type="number" min="0" max="9999" value="<?= admin_escape($form['position']) ?>"></div>
-          <div class="field field-full"><label for="alt">Descrição acessível da imagem</label><input class="input" id="alt" name="alt" value="<?= admin_escape($form['alt']) ?>" maxlength="180"><p class="help">Opcional. Se ficar em branco, usamos o nome da peça.</p></div>
-          <div class="field field-full"><span class="field-label">Destaque</span><div class="checks"><label class="check"><input type="checkbox" name="featured" value="1" <?= $form['featured'] ? 'checked' : '' ?>> Destaque na Home</label></div></div>
-          <div class="field field-full"><label for="gallery">Galeria adicional</label><input id="gallery" type="file" name="gallery[]" accept="image/jpeg,image/png,image/webp" multiple data-gallery-input><p class="help">Cada foto da galeria também fica limitada a <?= admin_escape($uploadLimitLabel) ?>.</p></div>
-          <?php if ($editing['gallery']): ?><div class="gallery-list field-full"><?php foreach ($editing['gallery'] as $galleryImage): ?><div class="gallery-item"><img src="../<?= admin_escape($galleryImage) ?>" alt=""><label><input type="checkbox" name="remove_gallery[]" value="<?= admin_escape($galleryImage) ?>" <?= in_array((string) $galleryImage, $form['remove_gallery'], true) ? 'checked' : '' ?>> Remover</label></div><?php endforeach; ?></div><?php endif; ?>
-          </div></details>
-        </div><aside class="media-panel"><p class="field-label">Imagem principal</p>
-          <?php if ($editing['image']): ?><img class="media-preview" src="../<?= admin_escape($editing['image']) ?>" alt="" data-cover-preview><?php else: ?><div class="media-empty" data-media-empty>Adicione uma foto quadrada<br>JPG, PNG ou WebP</div><img class="media-preview" src="" alt="" data-cover-preview hidden><?php endif; ?>
-          <div class="upload"><input type="file" name="cover" accept="image/jpeg,image/png,image/webp" data-cover-input <?= $editing['image'] ? '' : 'required' ?>><p class="help">Recomendado: 1200 × 1200 px, até <?= admin_escape($uploadLimitLabel) ?>. Se o salvamento falhar, escolha a foto outra vez.</p></div>
-          <p class="help">A prévia mostra a foto desta peça. Rascunho não entra no catálogo. Publicar pede descrição e valor.</p>
-          <div class="piece-preview"><strong data-live-title><?= admin_escape($form['title'] !== '' ? $form['title'] : 'Nome da peça') ?></strong><span data-live-category><?= admin_escape($categoryLabels[$form['category']] ?? ($form['category'] === '__new' ? ($form['new_category'] !== '' ? $form['new_category'] : 'Nova categoria') : 'Categoria')) ?></span></div>
-        </aside></div>
-        <p class="help editor-save-help">Rascunho fica guardado aqui e não aparece no catálogo. Publicar mostra a peça no site.</p>
-        <div class="editor-actions"><a class="btn btn-secondary" href="./">Cancelar</a><button class="btn btn-secondary" type="submit" name="publish_mode" value="draft">Salvar rascunho</button><button class="btn btn-primary" type="submit" name="publish_mode" value="published">Publicar</button></div>
-      </form>
-    </section>
-    <?php endif; ?>
     <section class="taxonomy-section" id="taxonomia"><h2>Categorias e subcategorias</h2><p>Renomear mantém o identificador e atualiza os filtros. Para desativar uma categoria usada no site, oculte seus produtos antes.</p><form method="post" class="taxonomy-add"><input type="hidden" name="csrf" value="<?= admin_escape($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="taxonomy_add"><label>Nova categoria <input class="input" name="name" required maxlength="60"></label><button class="btn btn-secondary" type="submit">Adicionar</button></form><?php foreach ($categories as $category): ?><div class="taxonomy-card"><form method="post"><input type="hidden" name="csrf" value="<?= admin_escape($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="taxonomy_edit"><input type="hidden" name="id" value="<?= admin_escape($category['id']) ?>"><label>Categoria <input class="input" name="name" value="<?= admin_escape($category['name']) ?>" required maxlength="60"></label><label><input type="checkbox" name="active" value="1" <?= $category['active'] ? 'checked' : '' ?>> Ativa</label><button class="btn btn-secondary" type="submit">Salvar</button></form><?php foreach ($category['subcategories'] as $sub): ?><form method="post"><input type="hidden" name="csrf" value="<?= admin_escape($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="taxonomy_edit"><input type="hidden" name="parent" value="<?= admin_escape($category['id']) ?>"><input type="hidden" name="id" value="<?= admin_escape($sub['id']) ?>"><label>Subcategoria <input class="input" name="name" value="<?= admin_escape($sub['name']) ?>" required maxlength="60"></label><label><input type="checkbox" name="active" value="1" <?= $sub['active'] ? 'checked' : '' ?>> Ativa</label><button class="btn btn-secondary" type="submit">Salvar</button></form><?php endforeach; ?><form method="post"><input type="hidden" name="csrf" value="<?= admin_escape($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="taxonomy_add"><input type="hidden" name="parent" value="<?= admin_escape($category['id']) ?>"><label>Nova subcategoria <input class="input" name="name" required maxlength="60"></label><button class="btn btn-secondary" type="submit">Adicionar</button></form></div><?php endforeach; ?></section>
+    <?php endif; ?>
   </main>
 </div>
-<script type="application/json" id="taxonomy-data"><?= json_encode($categories, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script><script type="application/json" id="editing-subcategory"><?= json_encode(is_array($editing) ? $form['subcategory_id'] : '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script><script src="gestao.js" defer></script>
+<script type="application/json" id="taxonomy-data"><?= json_encode($categories, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script><script type="application/json" id="editing-subcategory"><?= json_encode($showEditor ? $form['subcategory_id'] : '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script><script type="application/json" id="editing-photos"><?= json_encode($showEditor ? $editorPhotos : [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES) ?></script><script src="<?= admin_escape($gestaoJs) ?>" defer></script>
 </body></html>

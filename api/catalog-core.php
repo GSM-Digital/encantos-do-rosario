@@ -56,6 +56,48 @@ function catalog_public_image($value): string
     return preg_match('#^(assets|uploads)/[a-zA-Z0-9_./-]+$#', $value) && !preg_match('#(^|/)\.\.?(/|$)#', $value) ? $value : '';
 }
 
+function catalog_product_photos(array $product): array
+{
+    $photos = [];
+    $cover = catalog_public_image($product['image'] ?? '');
+    if ($cover !== '') {
+        $photos[] = $cover;
+    }
+    foreach ((array) ($product['gallery'] ?? []) as $image) {
+        $image = catalog_public_image($image);
+        if ($image !== '' && !in_array($image, $photos, true)) {
+            $photos[] = $image;
+        }
+    }
+    return $photos;
+}
+
+function catalog_normalize_product_categories(array $raw, string $primary): array
+{
+    $ids = [];
+    if ($primary !== '') {
+        $ids[$primary] = true;
+    }
+    foreach ((array) ($raw['categories'] ?? []) as $item) {
+        $id = catalog_slug(is_array($item) ? ($item['id'] ?? '') : $item);
+        if ($id !== '') {
+            $ids[$id] = true;
+        }
+    }
+    return array_keys($ids);
+}
+
+function catalog_product_has_category(array $product, string $category): bool
+{
+    if ($category === '' || $category === 'todos') {
+        return true;
+    }
+    if (($product['category'] ?? '') === $category) {
+        return true;
+    }
+    return in_array($category, (array) ($product['categories'] ?? []), true);
+}
+
 function catalog_default_categories(): array
 {
     return array_map(static function (array $item): array {
@@ -207,11 +249,12 @@ function catalog_normalize_product(array $raw): array
     $category = catalog_slug($raw['category'] ?? '');
     $title = catalog_clean_text($raw['title'] ?? '', 100);
     $id = catalog_slug($raw['id'] ?? $title);
+    $image = catalog_public_image($raw['image'] ?? '');
     $gallery = [];
-    foreach ((array) ($raw['gallery'] ?? []) as $image) {
-        $image = catalog_clean_text($image, 300);
-        if ($image !== '' && catalog_public_image($image) !== '') {
-            $gallery[] = $image;
+    foreach ((array) ($raw['gallery'] ?? []) as $galleryImage) {
+        $galleryImage = catalog_public_image($galleryImage);
+        if ($galleryImage !== '' && $galleryImage !== $image) {
+            $gallery[] = $galleryImage;
         }
     }
     $alt = catalog_clean_text($raw['alt'] ?? '', 180);
@@ -224,11 +267,12 @@ function catalog_normalize_product(array $raw): array
         'id' => $id,
         'title' => $title,
         'category' => $category,
+        'categories' => catalog_normalize_product_categories($raw, $category),
         'subcategory_id' => catalog_slug($raw['subcategory_id'] ?? ''),
         'category_label' => catalog_clean_text($raw['category_label'] ?? '', 50),
         'description' => catalog_clean_text($raw['description'] ?? '', 360),
         'base_price' => $price === null ? 0.0 : $price,
-        'image' => catalog_public_image($raw['image'] ?? ''),
+        'image' => $image,
         'thumbnail' => catalog_public_image($raw['thumbnail'] ?? ($raw['image'] ?? '')),
         'alt' => $alt,
         'gallery' => array_values(array_unique($gallery)),
@@ -321,6 +365,11 @@ function catalog_save_document(array $products, array $categories): array
         }
         $product = catalog_normalize_product($raw);
         if ($product['id'] === '' || $product['title'] === '' || !isset($categoryMap[$product['category']])) throw new RuntimeException('Informe o nome da peça e selecione uma categoria ativa.');
+        foreach ($product['categories'] as $attachedCategory) {
+            if (!isset($categoryMap[$attachedCategory])) {
+                throw new RuntimeException('Selecione apenas categorias existentes.');
+            }
+        }
         if ($product['subcategory_id'] !== '' && !isset(catalog_category_map($categoryMap[$product['category']]['subcategories'])[$product['subcategory_id']])) throw new RuntimeException('Selecione uma subcategoria ativa ou deixe em branco.');
         if (catalog_is_published($product)) {
             $blocker = catalog_publish_blocker($product, $categories);

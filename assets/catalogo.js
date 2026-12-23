@@ -168,7 +168,7 @@
     if (!grid || !Array.isArray(products)) return;
     const cards = products.map((product, index) => `
       <article class="product-card motion-reveal ${index % 4 ? `motion-delay-${Math.min(index % 4, 3)}` : ''}" id="produto-${escapeHtml(product.id)}" data-product-id="${escapeHtml(product.id)}" data-product-category="${escapeHtml(product.category)}" role="listitem">
-        <figure class="product-card-media"><img src="${escapeHtml(product.image)}" width="900" height="900" loading="${index === 0 ? 'eager' : 'lazy'}" decoding="async" alt="${escapeHtml(product.alt || product.title)}"></figure>
+        ${window.EncantosCarousel ? window.EncantosCarousel.markup(product, { loading: index === 0 ? 'eager' : 'lazy', fetchPriority: index === 0 ? 'high' : '' }) : `<figure class="product-card-media"><img src="${escapeHtml(product.image)}" width="900" height="900" loading="${index === 0 ? 'eager' : 'lazy'}" decoding="async" alt="${escapeHtml(product.alt || product.title)}"></figure>`}
         <div class="product-card-body">
           <p class="product-card-category">${escapeHtml(product.category_label || product.category)}</p>
           <h3 class="product-card-title">${escapeHtml(product.title)}</h3>
@@ -178,6 +178,7 @@
         </div>
       </article>`).join('');
     grid.innerHTML = cards + `<div class="products-empty" data-products-empty ${products.length ? 'hidden' : ''} role="status"><div><strong>Novas peças em breve.</strong><span>Ainda não há produtos cadastrados nesta categoria.</span></div></div>`;
+    window.EncantosCarousel?.bind(grid);
   };
 
   const onReady = async () => {
@@ -388,7 +389,8 @@
         productCards.forEach((card) => {
           const subcategory = activeControl?.dataset.subcategory || '';
           const product = managedProducts?.find((item) => item.id === card.dataset.productId);
-          const visible = (category === 'todos' || card.dataset.productCategory === category) && (!subcategory || product?.subcategory_id === subcategory);
+          const attached = Array.isArray(product?.categories) && product.categories.length ? product.categories : [card.dataset.productCategory];
+          const visible = (category === 'todos' || attached.includes(category)) && (!subcategory || product?.subcategory_id === subcategory);
           card.hidden = !visible;
           if (visible) visibleCount += 1;
         });

@@ -40,6 +40,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/cookie-consent.css">
+  <link rel="stylesheet" href="assets/product-carousel.css?v=gallery-20261223b">
   <link rel="stylesheet" href="assets/corners.css">
 
   <!-- Poster local leve (68 kB): LCP e fallback caso o vídeo/JS falhe. -->
@@ -1562,6 +1563,9 @@
       background: var(--pearl);
     }
 
+    .product-card-media:has(.product-carousel-thumbs) { aspect-ratio: auto; overflow: visible; }
+    .product-card-media .product-carousel-stage { aspect-ratio: 1; overflow: hidden; }
+
     .product-card-media img {
       width: 100%;
       height: 100%;
@@ -1572,6 +1576,7 @@
     }
 
     .product-card:hover .product-card-media img { transform: scale(1.055); }
+    .product-card:hover .product-carousel-thumb img { transform: none; }
 
     .product-card-body {
       flex: 1;
@@ -2306,6 +2311,7 @@
   <!-- Preferências persistidas por 12 meses; Clarity só carrega após aceite. -->
   <script defer src="assets/cookie-consent.js"></script>
   <script defer src="assets/smooth-scroll.js"></script>
+  <script defer src="assets/product-carousel.js?v=gallery-20261223b"></script>
 
   <!--
     O scrub do vídeo permanece independente de bibliotecas. Estratégias:
@@ -2765,12 +2771,12 @@
 
           const managedCards = (category, subcategory = '') => {
             const matches = (managedProducts || []).filter((product) =>
-              (category === 'todos' ? product.featured : product.category === category) && (!subcategory || product.subcategory_id === subcategory)
+              (category === 'todos' ? product.featured : (product.category === category || (Array.isArray(product.categories) && product.categories.includes(category)))) && (!subcategory || product.subcategory_id === subcategory)
             ).slice(0, 4);
             if (!matches.length) return '<div class="products-empty" role="status"><div><strong>Novas peças em breve.</strong><span>Ainda não há produtos cadastrados nesta categoria.</span></div></div>';
             return matches.map((product, index) => `
               <article class="product-card product-filter-enter" role="listitem" style="--filter-index:${index}">
-                <figure class="product-card-media"><img src="${escapeProductText(product.image)}" width="900" height="900" loading="lazy" decoding="async" alt="${escapeProductText(product.alt || product.title)}"></figure>
+                ${window.EncantosCarousel ? window.EncantosCarousel.markup(product, { loading: 'lazy' }) : `<figure class="product-card-media"><img src="${escapeProductText(product.image)}" width="900" height="900" loading="lazy" decoding="async" alt="${escapeProductText(product.alt || product.title)}"></figure>`}
                 <div class="product-card-body">
                   <p class="product-card-category">${escapeProductText(product.category_label || categoryLabels.get(product.category) || product.category)}</p>
                   <h3 class="product-card-title">${escapeProductText(product.title)}</h3>
@@ -2790,6 +2796,7 @@
 
             if (managedProducts) {
               productsGrid.innerHTML = managedCards(category, subcategory);
+              window.EncantosCarousel?.bind(productsGrid);
             } else if (category === 'todos' || category === 'tercos') {
               productsGrid.innerHTML = staticProductsMarkup;
               productsGrid.querySelectorAll('.motion-reveal').forEach((item) => item.classList.add('is-visible'));

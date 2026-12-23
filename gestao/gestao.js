@@ -12,6 +12,7 @@
   const editorForm = document.querySelector('[data-editor-form]');
   const uploadLimit = Number(editorForm?.dataset.uploadLimit || 0);
   const uploadLimitLabel = editorForm?.dataset.uploadLimitLabel || '';
+  const maxPhotos = Number(editorForm?.dataset.maxPhotos || 5);
   const formError = document.querySelector('[data-form-error]');
   const showFormError = (message) => {
     if (!formError) return;
@@ -29,30 +30,170 @@
     formError.className = '';
   };
   const fileTooBig = (file) => uploadLimit > 0 && file && file.size > uploadLimit;
+  const allowedType = (file) => ['image/jpeg', 'image/png', 'image/webp'].includes(file?.type);
 
-  const coverInput = document.querySelector('[data-cover-input]');
-  const coverPreview = document.querySelector('[data-cover-preview]');
-  const galleryInput = document.querySelector('[data-gallery-input]');
-  coverInput?.addEventListener('change', () => {
-    const file = coverInput.files?.[0];
-    if (file && fileTooBig(file)) {
-      coverInput.value = '';
-      showFormError(`A imagem principal deve ter no máximo ${uploadLimitLabel}.`);
+  const photoGrid = document.querySelector('[data-photo-grid]');
+  const photoPicker = document.querySelector('[data-photo-picker]');
+  const photoFields = document.querySelector('[data-photo-fields]');
+  const existingPhotos = JSON.parse(document.querySelector('#editing-photos')?.textContent || '[]');
+  const photos = existingPhotos.filter(Boolean).map((path) => ({
+    kind: 'existing',
+    path,
+    preview: `../${path}`,
+  }));
+
+  const revokePreview = (photo) => {
+    if (photo?.kind === 'new' && photo.preview) URL.revokeObjectURL(photo.preview);
+  };
+
+  const renderPhotoFields = () => {
+    if (!photoFields) return;
+    photoFields.replaceChildren();
+    const transfer = new DataTransfer();
+    photos.forEach((photo) => {
+      const order = document.createElement('input');
+      order.type = 'hidden';
+      order.name = 'photo_order[]';
+      order.value = photo.kind === 'new' ? '__new__' : photo.path;
+      photoFields.append(order);
+      if (photo.kind === 'new' && photo.file) transfer.items.add(photo.file);
+    });
+    const files = document.createElement('input');
+    files.type = 'file';
+    files.name = 'photos_new[]';
+    files.multiple = true;
+    files.hidden = true;
+    files.files = transfer.files;
+    photoFields.append(files);
+  };
+
+  const renderPhotoGrid = () => {
+    if (!photoGrid) return;
+    photoGrid.replaceChildren();
+    photos.forEach((photo, index) => {
+      const slot = document.createElement('article');
+      slot.className = 'photo-slot is-filled';
+      slot.dataset.photoIndex = String(index);
+
+      const img = document.createElement('img');
+      img.src = photo.preview;
+      img.alt = index === 0 ? 'Foto de capa' : `Foto ${index + 1}`;
+      slot.append(img);
+
+      if (index === 0) {
+        const badge = document.createElement('span');
+        badge.className = 'photo-cover-badge';
+        badge.textContent = 'Capa';
+        slot.append(badge);
+      }
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'photo-remove';
+      remove.setAttribute('aria-label', `Remover foto ${index + 1}`);
+      remove.textContent = '×';
+      remove.addEventListener('click', () => {
+        revokePreview(photos[index]);
+        photos.splice(index, 1);
+        hideFormError();
+        renderPhotoGrid();
+        updateProgress();
+      });
+      slot.append(remove);
+
+      const tools = document.createElement('div');
+      tools.className = 'photo-tools';
+      if (index > 0) {
+        const cover = document.createElement('button');
+        cover.type = 'button';
+        cover.className = 'photo-tool';
+        cover.textContent = 'Capa';
+        cover.setAttribute('aria-label', `Usar foto ${index + 1} como capa`);
+        cover.addEventListener('click', () => {
+          const [moved] = photos.splice(index, 1);
+          photos.unshift(moved);
+          renderPhotoGrid();
+        });
+        tools.append(cover);
+      }
+      if (index > 0) {
+        const left = document.createElement('button');
+        left.type = 'button';
+        left.className = 'photo-tool';
+        left.textContent = '←';
+        left.setAttribute('aria-label', `Mover foto ${index + 1} para a esquerda`);
+        left.addEventListener('click', () => {
+          [photos[index - 1], photos[index]] = [photos[index], photos[index - 1]];
+          renderPhotoGrid();
+        });
+        tools.append(left);
+      }
+      if (index < photos.length - 1) {
+        const right = document.createElement('button');
+        right.type = 'button';
+        right.className = 'photo-tool';
+        right.textContent = '→';
+        right.setAttribute('aria-label', `Mover foto ${index + 1} para a direita`);
+        right.addEventListener('click', () => {
+          [photos[index + 1], photos[index]] = [photos[index], photos[index + 1]];
+          renderPhotoGrid();
+        });
+        tools.append(right);
+      }
+      slot.append(tools);
+      photoGrid.append(slot);
+    });
+
+    if (photos.length < maxPhotos) {
+      const add = document.createElement('button');
+      add.type = 'button';
+      add.className = 'photo-slot photo-add';
+      add.dataset.photoAdd = '';
+      add.setAttribute('aria-label', photos.length ? 'Adicionar mais fotos' : 'Adicionar foto da peça');
+      add.innerHTML = '<span aria-hidden="true">+</span><small>Adicionar</small>';
+      add.addEventListener('click', () => photoPicker?.click());
+      photoGrid.append(add);
+    }
+    renderPhotoFields();
+  };
+
+  const addSelectedFiles = (fileList) => {
+    const incoming = [...(fileList || [])];
+    if (!incoming.length) return;
+    const room = maxPhotos - photos.length;
+    if (room <= 0) {
+      showFormError('Cada peça pode ter no máximo 5 fotos.');
       return;
     }
-    hideFormError();
-    if (!file || !coverPreview) return;
-    coverPreview.src = URL.createObjectURL(file);
-    coverPreview.hidden = false;
-    document.querySelector('[data-media-empty]')?.setAttribute('hidden', '');
-  });
-  galleryInput?.addEventListener('change', () => {
-    const oversized = [...(galleryInput.files || [])].some((file) => fileTooBig(file));
-    if (oversized) {
-      galleryInput.value = '';
-      showFormError(`A imagem da galeria deve ter no máximo ${uploadLimitLabel}.`);
+    const accepted = [];
+    for (const file of incoming) {
+      if (!allowedType(file)) {
+        showFormError('Cada foto precisa ser JPG, PNG ou WebP.');
+        return;
+      }
+      if (fileTooBig(file)) {
+        showFormError(`Cada foto deve ter no máximo ${uploadLimitLabel}.`);
+        return;
+      }
+      accepted.push(file);
     }
+    if (accepted.length > room) {
+      showFormError(`Cada peça pode ter no máximo 5 fotos. Você ainda pode adicionar ${room}.`);
+    } else {
+      hideFormError();
+    }
+    accepted.slice(0, room).forEach((file) => {
+      photos.push({ kind: 'new', file, preview: URL.createObjectURL(file) });
+    });
+    renderPhotoGrid();
+    updateProgress();
+  };
+
+  photoPicker?.addEventListener('change', () => {
+    addSelectedFiles(photoPicker.files);
+    photoPicker.value = '';
   });
+  if (photoGrid) renderPhotoGrid();
 
   const formatPrice = (value, padCents) => {
     let raw = String(value || '').replace(/[^\d,.]/g, '');
@@ -97,10 +238,22 @@
   const newSubcategory = document.querySelector('[data-new-subcategory]');
   const progress = document.querySelector('[data-progress]');
   const title = document.querySelector('[data-preview-title]');
+  const extraCategoryLabels = [...document.querySelectorAll('[data-extra-category]')];
   const syncCategoryFields = () => {
     if (!categorySelect || !newCategory) return;
     newCategory.hidden = categorySelect.value !== '__new';
     newCategory.required = !newCategory.hidden;
+  };
+  const syncExtraCategories = () => {
+    extraCategoryLabels.forEach((label) => {
+      const input = label.querySelector('input');
+      const isPrimary = label.dataset.extraCategory === categorySelect?.value;
+      label.hidden = isPrimary;
+      if (input) {
+        input.disabled = isPrimary;
+        if (isPrimary) input.checked = false;
+      }
+    });
   };
   const syncSubcategoryFields = () => {
     if (!subcategorySelect || !newSubcategory) return;
@@ -120,6 +273,7 @@
   categorySelect?.addEventListener('change', () => {
     syncCategoryFields();
     updateSubcategories();
+    syncExtraCategories();
     updateProgress();
   });
   subcategorySelect?.addEventListener('change', () => {
@@ -128,7 +282,7 @@
   });
   const updateProgress = () => {
     if (!progress) return;
-    const hasPhoto = Boolean(coverInput?.files?.length || (coverPreview?.getAttribute('src') && !coverPreview.hidden));
+    const hasPhoto = photos.length > 0;
     const done = [hasPhoto, Boolean(title?.value.trim()), Boolean(categorySelect?.value)].filter(Boolean).length;
     progress.textContent = done === 3
       ? 'Nome, categoria e foto preenchidos. A subcategoria é opcional. Você já pode salvar o rascunho.'
@@ -143,23 +297,29 @@
         : selectedText;
     }
   };
-  [coverInput, title, newCategory, newSubcategory].forEach((element) => element?.addEventListener('input', updateProgress));
+  [title, newCategory, newSubcategory].forEach((element) => element?.addEventListener('input', updateProgress));
   syncCategoryFields();
   updateSubcategories();
+  syncExtraCategories();
   updateProgress();
 
   editorForm?.addEventListener('submit', (event) => {
     applyPriceMask(true);
-    const cover = coverInput?.files?.[0];
-    if (cover && fileTooBig(cover)) {
+    renderPhotoFields();
+    if (!photos.length) {
       event.preventDefault();
-      showFormError(`A imagem principal deve ter no máximo ${uploadLimitLabel}.`);
+      showFormError('Adicione pelo menos uma foto da peça.');
       return;
     }
-    const galleryFile = [...(galleryInput?.files || [])].find((file) => fileTooBig(file));
-    if (galleryFile) {
+    if (photos.length > maxPhotos) {
       event.preventDefault();
-      showFormError(`A imagem da galeria deve ter no máximo ${uploadLimitLabel}.`);
+      showFormError('Cada peça pode ter no máximo 5 fotos.');
+      return;
+    }
+    const oversized = photos.find((photo) => photo.kind === 'new' && fileTooBig(photo.file));
+    if (oversized) {
+      event.preventDefault();
+      showFormError(`Cada foto deve ter no máximo ${uploadLimitLabel}.`);
     }
   });
 
@@ -172,7 +332,9 @@
         if (item.dataset.adminSubcategory) item.hidden = item.dataset.adminFilter !== category;
       });
       document.querySelectorAll('[data-admin-product]').forEach((row) => {
-        row.hidden = (category !== 'todos' && row.dataset.category !== category) || Boolean(subcategory && row.dataset.subcategory !== subcategory);
+        const attached = (row.dataset.categories || row.dataset.category || '').split(',').filter(Boolean);
+        const categoryMatch = category === 'todos' || attached.includes(category);
+        row.hidden = !categoryMatch || Boolean(subcategory && row.dataset.subcategory !== subcategory);
       });
     });
   });
