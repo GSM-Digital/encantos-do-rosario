@@ -855,7 +855,8 @@ $pageTitle = $showEditor
         </div>
         <div class="piece-preview"><strong data-live-title><?= admin_escape($form['title'] !== '' ? $form['title'] : 'Nome da peça') ?></strong><span data-live-category><?= admin_escape($categoryLabels[$form['category']] ?? ($form['category'] === '__new' ? ($form['new_category'] !== '' ? $form['new_category'] : 'Nova categoria') : 'Categoria')) ?></span></div>
         <p class="help editor-save-help">Rascunho fica guardado aqui e não aparece no catálogo. Publicar mostra a peça no site.</p>
-        <div class="editor-actions"><a class="btn btn-secondary" href="./">Cancelar</a><button class="btn btn-secondary" type="submit" name="publish_mode" value="draft">Salvar rascunho</button><button class="btn btn-primary" type="submit" name="publish_mode" value="published">Publicar</button></div>
+        <p class="editor-cancel"><a href="./">Cancelar e voltar para produtos</a></p>
+        <div class="editor-actions"><a class="btn btn-secondary editor-cancel-desktop" href="./">Cancelar</a><button class="btn btn-secondary" type="submit" name="publish_mode" value="draft">Salvar rascunho</button><button class="btn btn-primary" type="submit" name="publish_mode" value="published">Publicar</button></div>
       </form>
     </section>
     <?php else: ?>
