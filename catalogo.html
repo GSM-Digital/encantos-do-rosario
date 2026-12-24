@@ -568,14 +568,18 @@
     .quantity-button {
       width: 100%;
       min-height: 46px;
-      padding: 0 14px;
+      padding: 0 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
       border: 1px solid var(--primary);
       border-radius: var(--radius-pill);
       color: var(--primary);
       background: transparent;
       cursor: pointer;
-      font-size: 12px;
-      font-weight: 500;
+      font: 500 12px/1 "DM Sans", system-ui, sans-serif;
+      letter-spacing: .02em;
       transition: color var(--dur-micro) ease, background var(--dur-micro) ease, transform var(--dur-hover) var(--ease-out-expo), box-shadow var(--dur-hover) var(--ease-out-expo);
     }
     .selection-add:hover { color: #fff; background: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow-soft); }
