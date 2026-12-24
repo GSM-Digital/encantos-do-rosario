@@ -32,10 +32,13 @@ foreach ($products as &$product) {
 }
 unset($product);
 
+$personalizations = catalog_load_personalizations();
+
 echo json_encode([
     'ok' => true,
     'version' => $document['version'],
     'updated_at' => $document['updated_at'],
     'categories' => $categories,
     'products' => $products,
+    'personalizations' => $personalizations,
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

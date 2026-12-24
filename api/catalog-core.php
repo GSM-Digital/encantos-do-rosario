@@ -419,14 +419,266 @@ function catalog_save_products(array $products): array
     return catalog_save_document($products, catalog_load_document()['categories']);
 }
 
+function catalog_personalizations_file(): string
+{
+    return catalog_private_directory() . DIRECTORY_SEPARATOR . 'encantos-personalizacoes.json';
+}
+
+function catalog_default_personalizations(): array
+{
+    return [
+        'version' => 1,
+        'updated_at' => date(DATE_ATOM),
+        'groups' => [
+            [
+                'id' => 'line',
+                'name' => 'Linha',
+                'type' => 'choice',
+                'items' => [
+                    ['id' => 'classica', 'name' => 'Clássica', 'price' => 0.0, 'pricing' => 'included', 'active' => true, 'default' => true],
+                    ['id' => 'premium', 'name' => 'Premium', 'price' => 15.0, 'pricing' => 'fixed', 'active' => true, 'default' => false],
+                ],
+            ],
+            [
+                'id' => 'assembly',
+                'name' => 'Montagem',
+                'type' => 'choice',
+                'items' => [
+                    ['id' => 'cordao', 'name' => 'Cordão', 'price' => 0.0, 'pricing' => 'included', 'active' => true, 'default' => true],
+                    ['id' => 'contrapino', 'name' => 'Contrapino', 'price' => 15.0, 'pricing' => 'fixed', 'active' => true, 'default' => false],
+                ],
+            ],
+            [
+                'id' => 'metal',
+                'name' => 'Cor do metal',
+                'type' => 'choice',
+                'items' => [
+                    ['id' => 'prata', 'name' => 'Prata', 'price' => 0.0, 'pricing' => 'included', 'active' => true, 'default' => false],
+                    ['id' => 'dourado', 'name' => 'Dourado', 'price' => 0.0, 'pricing' => 'included', 'active' => true, 'default' => true],
+                    ['id' => 'ouro-velho', 'name' => 'Ouro velho', 'price' => 0.0, 'pricing' => 'included', 'active' => true, 'default' => false],
+                ],
+            ],
+            [
+                'id' => 'nameType',
+                'name' => 'Personalização do nome',
+                'type' => 'name',
+                'items' => [
+                    ['id' => 'nenhum', 'name' => 'Sem nome', 'price' => 0.0, 'pricing' => 'included', 'active' => true, 'default' => true],
+                    ['id' => 'resina', 'name' => 'Em resina', 'price' => 5.0, 'pricing' => 'fixed', 'active' => true, 'default' => false],
+                    ['id' => 'metal', 'name' => 'Em metal', 'price' => 3.0, 'pricing' => 'per_letter', 'minimum' => 10.0, 'active' => true, 'default' => false],
+                ],
+            ],
+            [
+                'id' => 'extras',
+                'name' => 'Adicionais',
+                'type' => 'toggle',
+                'items' => [
+                    ['id' => 'photo', 'name' => 'Medalha com foto pessoal em resina', 'price' => 20.0, 'pricing' => 'fixed', 'active' => true, 'default' => false],
+                    ['id' => 'mysteries', 'name' => 'Placa para contemplação dos Mistérios', 'price' => 25.0, 'pricing' => 'fixed', 'active' => true, 'default' => false],
+                ],
+            ],
+            [
+                'id' => 'pendants',
+                'name' => 'Pingentes',
+                'type' => 'quantity',
+                'items' => [
+                    ['id' => 'pendant', 'name' => 'Pingente adicional', 'price' => 5.0, 'pricing' => 'quantity', 'max' => 20, 'active' => true, 'default' => false],
+                ],
+            ],
+        ],
+    ];
+}
+
+function catalog_normalize_personalization_item($raw, array $fallback = []): array
+{
+    $id = catalog_slug($raw['id'] ?? ($fallback['id'] ?? ''));
+    $name = catalog_clean_text($raw['name'] ?? ($fallback['name'] ?? ''), 80);
+    $price = catalog_parse_price($raw['price'] ?? ($fallback['price'] ?? 0));
+    $pricing = catalog_clean_text($raw['pricing'] ?? ($fallback['pricing'] ?? 'fixed'), 20);
+    if (!in_array($pricing, ['included', 'fixed', 'per_letter', 'quantity'], true)) {
+        $pricing = 'fixed';
+    }
+    $item = [
+        'id' => $id,
+        'name' => $name !== '' ? $name : ($fallback['name'] ?? $id),
+        'price' => $price === null ? 0.0 : $price,
+        'pricing' => $pricing,
+        'active' => !array_key_exists('active', (array) $raw) ? !empty($fallback['active'] ?? true) : !empty($raw['active']),
+        'default' => !empty($raw['default'] ?? ($fallback['default'] ?? false)),
+    ];
+    if ($pricing === 'per_letter' || isset($raw['minimum']) || isset($fallback['minimum'])) {
+        $minimum = catalog_parse_price($raw['minimum'] ?? ($fallback['minimum'] ?? 0));
+        $item['minimum'] = $minimum === null ? 0.0 : $minimum;
+    }
+    if ($pricing === 'quantity' || isset($raw['max']) || isset($fallback['max'])) {
+        $item['max'] = max(1, min(99, (int) ($raw['max'] ?? ($fallback['max'] ?? 20))));
+    }
+    return $item;
+}
+
+function catalog_normalize_personalizations($raw): array
+{
+    $defaults = catalog_default_personalizations();
+    $defaultGroups = [];
+    foreach ($defaults['groups'] as $group) {
+        $defaultGroups[$group['id']] = $group;
+    }
+    $groups = [];
+    $source = is_array($raw['groups'] ?? null) ? $raw['groups'] : $defaults['groups'];
+    foreach ($source as $groupRaw) {
+        if (!is_array($groupRaw)) {
+            continue;
+        }
+        $groupId = catalog_slug($groupRaw['id'] ?? '');
+        if ($groupId === '' || isset($groups[$groupId])) {
+            continue;
+        }
+        $fallbackGroup = $defaultGroups[$groupId] ?? ['id' => $groupId, 'name' => $groupId, 'type' => 'choice', 'items' => []];
+        $fallbackItems = [];
+        foreach ($fallbackGroup['items'] as $item) {
+            $fallbackItems[$item['id']] = $item;
+        }
+        $items = [];
+        foreach ((array) ($groupRaw['items'] ?? []) as $itemRaw) {
+            if (!is_array($itemRaw)) {
+                continue;
+            }
+            $item = catalog_normalize_personalization_item($itemRaw, $fallbackItems[catalog_slug($itemRaw['id'] ?? '')] ?? []);
+            if ($item['id'] === '' || isset($items[$item['id']])) {
+                continue;
+            }
+            $items[$item['id']] = $item;
+        }
+        if (!$items) {
+            continue;
+        }
+        $groups[$groupId] = [
+            'id' => $groupId,
+            'name' => catalog_clean_text($groupRaw['name'] ?? $fallbackGroup['name'], 60) ?: $fallbackGroup['name'],
+            'type' => catalog_clean_text($groupRaw['type'] ?? $fallbackGroup['type'], 20) ?: 'choice',
+            'items' => array_values($items),
+        ];
+    }
+    foreach ($defaults['groups'] as $group) {
+        if (!isset($groups[$group['id']])) {
+            $groups[$group['id']] = $group;
+        }
+    }
+    return [
+        'version' => max(1, (int) ($raw['version'] ?? 1)),
+        'updated_at' => catalog_clean_text($raw['updated_at'] ?? date(DATE_ATOM), 50),
+        'groups' => array_values($groups),
+    ];
+}
+
+function catalog_load_personalizations(): array
+{
+    $document = catalog_read_json(catalog_personalizations_file());
+    if (!is_array($document)) {
+        return catalog_default_personalizations();
+    }
+    return catalog_normalize_personalizations($document);
+}
+
+function catalog_save_personalizations(array $raw): array
+{
+    $directory = catalog_private_directory();
+    if (!is_dir($directory) && !@mkdir($directory, 0750, true) && !is_dir($directory)) {
+        throw new RuntimeException('Não foi possível criar o armazenamento privado.');
+    }
+    $path = catalog_personalizations_file();
+    if (is_file($path) && !@copy($path, $path . '.backup')) {
+        throw new RuntimeException('Não foi possível criar o backup das personalizações.');
+    }
+    $document = catalog_normalize_personalizations($raw);
+    $document['version'] = catalog_load_personalizations()['version'] + 1;
+    $document['updated_at'] = date(DATE_ATOM);
+    $json = json_encode($document, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    if (!is_string($json)) {
+        throw new RuntimeException('Não foi possível preparar as personalizações.');
+    }
+    $temporary = $path . '.tmp-' . bin2hex(random_bytes(6));
+    if (file_put_contents($temporary, $json . PHP_EOL, LOCK_EX) === false) {
+        throw new RuntimeException('Não foi possível gravar as personalizações.');
+    }
+    @chmod($temporary, 0640);
+    if (!@rename($temporary, $path)) {
+        @unlink($temporary);
+        throw new RuntimeException('Não foi possível publicar as personalizações.');
+    }
+    return $document;
+}
+
+function catalog_personalization_group(array $document, string $groupId): ?array
+{
+    foreach ($document['groups'] as $group) {
+        if (($group['id'] ?? '') === $groupId) {
+            return $group;
+        }
+    }
+    return null;
+}
+
+function catalog_personalization_item(?array $group, string $itemId, bool $activeOnly = true): ?array
+{
+    if (!$group) {
+        return null;
+    }
+    foreach ($group['items'] as $item) {
+        if (($item['id'] ?? '') === $itemId && (!$activeOnly || !empty($item['active']))) {
+            return $item;
+        }
+    }
+    return null;
+}
+
+function catalog_personalization_default_id(?array $group): string
+{
+    if (!$group) {
+        return '';
+    }
+    foreach ($group['items'] as $item) {
+        if (!empty($item['active']) && !empty($item['default'])) {
+            return (string) $item['id'];
+        }
+    }
+    foreach ($group['items'] as $item) {
+        if (!empty($item['active'])) {
+            return (string) $item['id'];
+        }
+    }
+    return '';
+}
+
+function catalog_item_price(array $item, int $letters = 0, int $quantity = 1): float
+{
+    $pricing = $item['pricing'] ?? 'fixed';
+    $price = (float) ($item['price'] ?? 0);
+    if ($pricing === 'included') {
+        return 0.0;
+    }
+    if ($pricing === 'per_letter') {
+        if ($letters <= 0) {
+            return 0.0;
+        }
+        return max((float) ($item['minimum'] ?? 0), $letters * $price);
+    }
+    if ($pricing === 'quantity') {
+        return max(0, $quantity) * $price;
+    }
+    return $price;
+}
+
 function catalog_base_price(array $product, array $config): float
 {
+    $personalizations = catalog_load_personalizations();
     $upgrade = 0.0;
-    if (($config['line'] ?? '') === 'premium') {
-        $upgrade += 15.0;
-    }
-    if (($config['assembly'] ?? '') === 'contrapino') {
-        $upgrade += 15.0;
+    foreach (['line', 'assembly'] as $groupId) {
+        $group = catalog_personalization_group($personalizations, $groupId);
+        $item = catalog_personalization_item($group, (string) ($config[$groupId] ?? ''), false);
+        if ($item) {
+            $upgrade += catalog_item_price($item);
+        }
     }
     return (float) $product['base_price'] + $upgrade;
 }

@@ -117,14 +117,23 @@ function money_brl(float $value): string
     return 'R$ ' . number_format($value, 2, ',', '.');
 }
 
+function personalization_choice(string $groupId, $value, string $fallback): string
+{
+    $group = catalog_personalization_group(catalog_load_personalizations(), $groupId);
+    $id = catalog_slug($value);
+    if ($id !== '' && catalog_personalization_item($group, $id)) {
+        return $id;
+    }
+    $default = catalog_personalization_default_id($group);
+    return $default !== '' ? $default : $fallback;
+}
+
 function normalize_config(array $raw): array
 {
-    $line = ($raw['line'] ?? '') === 'premium' ? 'premium' : 'classica';
-    $assembly = ($raw['assembly'] ?? '') === 'contrapino' ? 'contrapino' : 'cordao';
-    $metal = in_array(($raw['metal'] ?? ''), ['prata', 'dourado', 'ouro-velho'], true)
-        ? (string) $raw['metal'] : 'dourado';
-    $nameType = in_array(($raw['nameType'] ?? ''), ['resina', 'metal'], true)
-        ? (string) $raw['nameType'] : 'nenhum';
+    $line = personalization_choice('line', $raw['line'] ?? '', 'classica');
+    $assembly = personalization_choice('assembly', $raw['assembly'] ?? '', 'cordao');
+    $metal = personalization_choice('metal', $raw['metal'] ?? '', 'dourado');
+    $nameType = personalization_choice('nameType', $raw['nameType'] ?? '', 'nenhum');
     $personalizedName = strtoupper(clean_line($raw['personalizedName'] ?? '', 20));
     $personalizedName = preg_replace('/[^A-ZÀ-ÖØ-Ý]/u', '', $personalizedName) ?? '';
 
@@ -142,45 +151,54 @@ function normalize_config(array $raw): array
 
 function price_for(array $config, array $product): float
 {
+    $personalizations = catalog_load_personalizations();
     $total = catalog_base_price($product, $config);
     $letters = function_exists('mb_strlen')
         ? mb_strlen($config['personalizedName'], 'UTF-8')
         : strlen($config['personalizedName']);
-
-    if ($letters > 0 && $config['nameType'] === 'resina') {
-        $total += 5.0;
-    } elseif ($letters > 0 && $config['nameType'] === 'metal') {
-        $total += max(10.0, $letters * 3.0);
+    $nameItem = catalog_personalization_item(catalog_personalization_group($personalizations, 'nameType'), $config['nameType'], false);
+    if ($nameItem && $config['nameType'] !== 'nenhum') {
+        $total += catalog_item_price($nameItem, $letters);
     }
-    if ($config['photo']) {
-        $total += 20.0;
+    foreach (['photo', 'mysteries'] as $extraId) {
+        if (empty($config[$extraId])) {
+            continue;
+        }
+        $item = catalog_personalization_item(catalog_personalization_group($personalizations, 'extras'), $extraId, false);
+        if ($item) {
+            $total += catalog_item_price($item);
+        }
     }
-    if ($config['mysteries']) {
-        $total += 25.0;
+    $pendant = catalog_personalization_item(catalog_personalization_group($personalizations, 'pendants'), 'pendant', false);
+    if ($pendant) {
+        $total += catalog_item_price($pendant, 0, (int) $config['pendants']);
     }
-    $total += $config['pendants'] * 5.0;
     return $total;
 }
 
 function config_description(array $config): string
 {
-    $line = $config['line'] === 'premium' ? 'Premium' : 'Clássica';
-    $assembly = $config['assembly'] === 'contrapino' ? 'Contrapino' : 'Cordão';
-    $metals = ['prata' => 'Prata', 'dourado' => 'Dourado', 'ouro-velho' => 'Ouro velho'];
-    $parts = [$line, $assembly, $metals[$config['metal']]];
-
+    $personalizations = catalog_load_personalizations();
+    $label = static function (string $groupId, string $itemId) use ($personalizations): string {
+        $item = catalog_personalization_item(catalog_personalization_group($personalizations, $groupId), $itemId, false);
+        return $item['name'] ?? $itemId;
+    };
+    $parts = [
+        $label('line', $config['line']),
+        $label('assembly', $config['assembly']),
+        $label('metal', $config['metal']),
+    ];
     if ($config['nameType'] !== 'nenhum' && $config['personalizedName'] !== '') {
-        $kind = $config['nameType'] === 'metal' ? 'Nome em metal' : 'Nome em resina';
-        $parts[] = $kind . ': ' . $config['personalizedName'];
+        $parts[] = $label('nameType', $config['nameType']) . ': ' . $config['personalizedName'];
     }
     if ($config['photo']) {
-        $parts[] = 'Medalha com foto';
+        $parts[] = $label('extras', 'photo');
     }
     if ($config['mysteries']) {
-        $parts[] = 'Placa dos Mistérios';
+        $parts[] = $label('extras', 'mysteries');
     }
     if ($config['pendants'] > 0) {
-        $parts[] = $config['pendants'] . ' pingente(s) adicional(is)';
+        $parts[] = $config['pendants'] . ' ' . $label('pendants', 'pendant');
     }
     return implode(' · ', $parts);
 }

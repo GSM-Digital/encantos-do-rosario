@@ -1555,6 +1555,8 @@
       transform: translateY(-6px);
     }
 
+    .product-card-media-link { display: block; color: inherit; }
+
     .product-card-media {
       position: relative;
       aspect-ratio: 1;
@@ -2776,12 +2778,12 @@
             if (!matches.length) return '<div class="products-empty" role="status"><div><strong>Novas peças em breve.</strong><span>Ainda não há produtos cadastrados nesta categoria.</span></div></div>';
             return matches.map((product, index) => `
               <article class="product-card product-filter-enter" role="listitem" style="--filter-index:${index}">
-                ${window.EncantosCarousel ? window.EncantosCarousel.markup(product, { loading: 'lazy' }) : `<figure class="product-card-media"><img src="${escapeProductText(product.image)}" width="900" height="900" loading="lazy" decoding="async" alt="${escapeProductText(product.alt || product.title)}"></figure>`}
+                <a class="product-card-media-link" href="produto.html?id=${encodeURIComponent(product.id)}"><figure class="product-card-media"><img src="${escapeProductText(product.image)}" width="900" height="900" loading="lazy" decoding="async" alt="${escapeProductText(product.alt || product.title)}"></figure></a>
                 <div class="product-card-body">
                   <p class="product-card-category">${escapeProductText(product.category_label || categoryLabels.get(product.category) || product.category)}</p>
                   <h3 class="product-card-title">${escapeProductText(product.title)}</h3>
                   <p class="product-card-description">${escapeProductText(product.description)}</p>
-                  <a class="btn product-card-action" href="catalogo.html?produto=${encodeURIComponent(product.id)}" aria-label="Ver ${escapeProductText(product.title)} no catálogo">Ver esta peça <span aria-hidden="true">→</span></a>
+                  <a class="btn product-card-action" href="produto.html?id=${encodeURIComponent(product.id)}" aria-label="Ver e personalizar ${escapeProductText(product.title)}">Ver e personalizar <span aria-hidden="true">→</span></a>
                 </div>
               </article>`).join('');
           };
@@ -2796,7 +2798,7 @@
 
             if (managedProducts) {
               productsGrid.innerHTML = managedCards(category, subcategory);
-              window.EncantosCarousel?.bind(productsGrid);
+              /* A vitrine mostra só a foto principal; a galeria completa fica em produto.html. */
             } else if (category === 'todos' || category === 'tercos') {
               productsGrid.innerHTML = staticProductsMarkup;
               productsGrid.querySelectorAll('.motion-reveal').forEach((item) => item.classList.add('is-visible'));
@@ -3260,7 +3262,7 @@
                 <p class="product-card-description">
                   Contas em quartzo rosa, metais dourados e medalha mariana.
                 </p>
-                <a class="btn product-card-action" href="catalogo.html?produto=rosario-rosa-da-promessa" aria-label="Ver o Rosário Rosa da Promessa no catálogo">
+                <a class="btn product-card-action" href="produto.html?id=rosario-rosa-da-promessa" aria-label="Ver o Rosário Rosa da Promessa no catálogo">
                   Ver esta peça <span aria-hidden="true">→</span>
                 </a>
               </div>
@@ -3286,7 +3288,7 @@
                 <p class="product-card-description">
                   Pérolas luminosas e acabamento dourado para uma presença delicada.
                 </p>
-                <a class="btn product-card-action" href="catalogo.html?produto=rosario-perola-da-graca" aria-label="Ver o Rosário Pérola da Graça no catálogo">
+                <a class="btn product-card-action" href="produto.html?id=rosario-perola-da-graca" aria-label="Ver o Rosário Pérola da Graça no catálogo">
                   Ver esta peça <span aria-hidden="true">→</span>
                 </a>
               </div>
@@ -3312,7 +3314,7 @@
                 <p class="product-card-description">
                   Cristais azulados, metais prateados e uma composição leve e contemplativa.
                 </p>
-                <a class="btn product-card-action" href="catalogo.html?produto=rosario-azul-sereno" aria-label="Ver o Rosário Azul Sereno no catálogo">
+                <a class="btn product-card-action" href="produto.html?id=rosario-azul-sereno" aria-label="Ver o Rosário Azul Sereno no catálogo">
                   Ver esta peça <span aria-hidden="true">→</span>
                 </a>
               </div>
@@ -3338,7 +3340,7 @@
                 <p class="product-card-description">
                   Uma peça compacta em pérolas e dourado para acompanhar a oração diária.
                 </p>
-                <a class="btn product-card-action" href="catalogo.html?produto=dezena-manto-de-maria" aria-label="Ver a Dezena Manto de Maria no catálogo">
+                <a class="btn product-card-action" href="produto.html?id=dezena-manto-de-maria" aria-label="Ver a Dezena Manto de Maria no catálogo">
                   Ver esta peça <span aria-hidden="true">→</span>
                 </a>
               </div>

@@ -382,6 +382,71 @@ if (!$postTooLarge && $isAuthenticated && ($_SERVER['REQUEST_METHOD'] ?? '') ===
             foreach ($products as $index => $product) {
                 $map[$product['id']] = $index;
             }
+            if ($action === 'save_personalizations') {
+                $current = catalog_load_personalizations();
+                $groups = [];
+                foreach ($current['groups'] as $group) {
+                    $items = [];
+                    $postedNames = (array) ($_POST['item_name'][$group['id']] ?? []);
+                    $postedPrices = (array) ($_POST['item_price'][$group['id']] ?? []);
+                    $postedActive = (array) ($_POST['item_active'][$group['id']] ?? []);
+                    $postedMinimum = (array) ($_POST['item_minimum'][$group['id']] ?? []);
+                    $removed = array_map('catalog_slug', (array) ($_POST['remove_item'][$group['id']] ?? []));
+                    foreach ($group['items'] as $item) {
+                        if (in_array($item['id'], $removed, true)) {
+                            continue;
+                        }
+                        $item['name'] = catalog_clean_text($postedNames[$item['id']] ?? $item['name'], 80);
+                        $price = catalog_parse_price($postedPrices[$item['id']] ?? $item['price']);
+                        if ($price === null) {
+                            throw new RuntimeException('O preço de «' . $item['name'] . '» não está no formato esperado. Exemplo: 15,00.');
+                        }
+                        $item['price'] = $price;
+                        $item['active'] = !empty($postedActive[$item['id']]);
+                        if (($item['pricing'] ?? '') === 'per_letter') {
+                            $minimum = catalog_parse_price($postedMinimum[$item['id']] ?? ($item['minimum'] ?? 0));
+                            $item['minimum'] = $minimum === null ? 0.0 : $minimum;
+                        }
+                        if ($item['name'] === '') {
+                            throw new RuntimeException('Informe o nome de todos os itens de personalização.');
+                        }
+                        $items[] = $item;
+                    }
+                    $newName = catalog_clean_text($_POST['new_item_name'][$group['id']] ?? '', 80);
+                    if ($newName !== '') {
+                        $newPrice = catalog_parse_price($_POST['new_item_price'][$group['id']] ?? 0);
+                        if ($newPrice === null) {
+                            throw new RuntimeException('O preço do novo item não está no formato esperado. Exemplo: 15,00.');
+                        }
+                        $newId = catalog_slug($newName);
+                        if ($newId === '') {
+                            throw new RuntimeException('Informe um nome válido para o novo item.');
+                        }
+                        foreach ($items as $item) {
+                            if ($item['id'] === $newId) {
+                                throw new RuntimeException('Já existe um item com esse nome neste grupo.');
+                            }
+                        }
+                        $pricing = $group['type'] === 'quantity' ? 'quantity' : ($newPrice > 0 ? 'fixed' : 'included');
+                        $items[] = [
+                            'id' => $newId,
+                            'name' => $newName,
+                            'price' => $newPrice,
+                            'pricing' => $pricing,
+                            'active' => true,
+                            'default' => false,
+                        ];
+                    }
+                    if (!$items) {
+                        throw new RuntimeException('Mantenha pelo menos um item em «' . $group['name'] . '».');
+                    }
+                    $group['items'] = $items;
+                    $groups[] = $group;
+                }
+                catalog_save_personalizations(['groups' => $groups]);
+                header('Location: ./?aba=personalizacoes&saved=personalizacoes');
+                exit;
+            }
             if ($action === 'toggle') {
                 $id = catalog_slug($_POST['id'] ?? '');
                 if (!isset($map[$id])) {
@@ -703,6 +768,8 @@ $document = catalog_load_document();
 $products = $document['products'];
 $categories = $document['categories'];
 $categoryMap = catalog_category_map($categories);
+$showPersonalizations = ((string) ($_GET['aba'] ?? '')) === 'personalizacoes';
+$personalizations = catalog_load_personalizations();
 $isNewEditor = ((string) ($_GET['acao'] ?? '')) === 'novo';
 $editId = catalog_slug($_GET['editar'] ?? '');
 $editing = null;
@@ -745,6 +812,8 @@ if ($error === '') {
         $notice = 'Rascunho salvo. Esta peça fica guardada aqui e não aparece no catálogo.';
     } elseif ($saved === 'visibility') {
         $notice = 'Visibilidade do produto atualizada.';
+    } elseif ($saved === 'personalizacoes') {
+        $notice = 'Personalizações salvas. A página da peça já usa estes nomes e preços.';
     } elseif ($saved !== '') {
         $notice = 'Alterações salvas.';
     }
@@ -806,9 +875,11 @@ foreach ($categories as $category) $categoryLabels[$category['id']] = $category[
 $gestaoCss = admin_asset_url('gestao.css', __DIR__ . '/gestao.css');
 $gestaoJs = admin_asset_url('gestao.js', __DIR__ . '/gestao.js');
 $cornersCss = admin_asset_url('../assets/corners.css', dirname(__DIR__) . '/assets/corners.css');
-$pageTitle = $showEditor
+$pageTitle = $showPersonalizations
+    ? 'Personalizações — Gestão Encantos do Rosário'
+    : ($showEditor
     ? (($editing['id'] ?? '') !== '' ? 'Editar peça — Gestão Encantos do Rosário' : 'Nova peça — Gestão Encantos do Rosário')
-    : 'Produtos — Gestão Encantos do Rosário';
+    : 'Produtos — Gestão Encantos do Rosário');
 ?>
 <!doctype html>
 <html lang="pt-BR"><head>
@@ -820,11 +891,44 @@ $pageTitle = $showEditor
 <div class="admin-shell">
   <aside class="admin-sidebar">
     <a class="admin-brand" href="./">Encantos do Rosário<small>Gestão</small></a>
-    <nav class="admin-nav" aria-label="Gestão"><a href="./" <?= $showEditor ? '' : 'aria-current="true"' ?>>Produtos</a><?php if (!$showEditor): ?><a href="#taxonomia">Categorias</a><?php endif; ?><a href="../catalogo.html" target="_blank" rel="noopener">Visualizar catálogo ↗</a></nav>
+    <nav class="admin-nav" aria-label="Gestão"><a href="./" <?= !$showPersonalizations && !$showEditor ? 'aria-current="true"' : '' ?>>Produtos</a><a href="./?aba=personalizacoes" <?= $showPersonalizations ? 'aria-current="true"' : '' ?>>Personalizações</a><?php if (!$showEditor && !$showPersonalizations): ?><a href="#taxonomia">Categorias</a><?php endif; ?><a href="../catalogo.html" target="_blank" rel="noopener">Visualizar catálogo ↗</a></nav>
     <form class="admin-sidebar-footer" method="post"><input type="hidden" name="csrf" value="<?= admin_escape($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="logout"><button class="admin-logout" type="submit">Sair</button></form>
   </aside>
   <main class="admin-main" id="conteudo">
-    <?php if ($showEditor && is_array($editing)): ?>
+    <nav class="admin-tabs" aria-label="Áreas da gestão">
+      <a href="./" <?= !$showPersonalizations ? 'aria-current="page"' : '' ?>>Produtos</a>
+      <a href="./?aba=personalizacoes" <?= $showPersonalizations ? 'aria-current="page"' : '' ?>>Personalizações</a>
+    </nav>
+    <?php if ($showPersonalizations): ?>
+    <header class="admin-topbar"><div><p class="eyebrow">Catálogo</p><h1 class="admin-title">Personalizações</h1><p class="admin-intro">Aqui você muda o nome e o preço extra de cada opção da calculadora. O que estiver desligado some da página da peça.</p></div></header>
+    <?php if ($error !== ''): ?><p class="notice notice-error" role="alert"><?= admin_escape($error) ?></p><?php elseif ($notice !== ''): ?><p class="notice notice-success" role="status"><?= admin_escape($notice) ?></p><?php endif; ?>
+    <form method="post" class="personalization-form">
+      <input type="hidden" name="csrf" value="<?= admin_escape($_SESSION['csrf']) ?>">
+      <input type="hidden" name="action" value="save_personalizations">
+      <?php foreach ($personalizations['groups'] as $group): ?>
+      <section class="personalization-card">
+        <h2><?= admin_escape($group['name']) ?></h2>
+        <p class="help">Edite o nome e o valor adicional. Deixe o preço em 0 quando a opção já estiver inclusa.</p>
+        <?php foreach ($group['items'] as $item): ?>
+        <div class="personalization-item">
+          <label>Nome<input class="input" name="item_name[<?= admin_escape($group['id']) ?>][<?= admin_escape($item['id']) ?>]" value="<?= admin_escape($item['name']) ?>" maxlength="80" required></label>
+          <label>Preço adicional (R$)<input class="input" name="item_price[<?= admin_escape($group['id']) ?>][<?= admin_escape($item['id']) ?>]" value="<?= admin_escape(number_format((float) $item['price'], 2, ',', '.')) ?>" inputmode="decimal"></label>
+          <?php if (($item['pricing'] ?? '') === 'per_letter'): ?>
+          <label>Valor mínimo (R$)<input class="input" name="item_minimum[<?= admin_escape($group['id']) ?>][<?= admin_escape($item['id']) ?>]" value="<?= admin_escape(number_format((float) ($item['minimum'] ?? 0), 2, ',', '.')) ?>" inputmode="decimal"></label>
+          <?php endif; ?>
+          <label class="check"><input type="checkbox" name="item_active[<?= admin_escape($group['id']) ?>][<?= admin_escape($item['id']) ?>]" value="1" <?= !empty($item['active']) ? 'checked' : '' ?>> Mostrar esta opção</label>
+          <label class="check"><input type="checkbox" name="remove_item[<?= admin_escape($group['id']) ?>][]" value="<?= admin_escape($item['id']) ?>"> Remover</label>
+        </div>
+        <?php endforeach; ?>
+        <div class="personalization-item">
+          <label>Novo item<input class="input" name="new_item_name[<?= admin_escape($group['id']) ?>]" maxlength="80" placeholder="Nome da nova opção"></label>
+          <label>Preço do novo item (R$)<input class="input" name="new_item_price[<?= admin_escape($group['id']) ?>]" inputmode="decimal" placeholder="0,00"></label>
+        </div>
+      </section>
+      <?php endforeach; ?>
+      <div class="editor-actions"><button class="btn btn-primary" type="submit">Salvar personalizações</button></div>
+    </form>
+    <?php elseif ($showEditor && is_array($editing)): ?>
     <p class="editor-back"><a class="btn btn-secondary" href="./">← Voltar para produtos</a></p>
     <section class="editor editor-page" id="editor" aria-labelledby="editor-title">
       <header class="editor-header"><div><p class="eyebrow"><?= ($editing['id'] ?? '') !== '' ? 'Editar produto' : 'Novo produto' ?></p><h1 class="editor-title" id="editor-title"><?= admin_escape($editorHeading) ?></h1></div></header>

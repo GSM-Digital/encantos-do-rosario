@@ -73,19 +73,36 @@
     pendants: Math.min(20, Math.max(0, Number.parseInt(raw.pendants, 10) || 0))
   });
 
+  let PERSONALIZATION_GROUPS = [];
+  const personalizationItem = (groupId, itemId) => (PERSONALIZATION_GROUPS.find((group) => group.id === groupId)?.items || []).find((item) => item.id === itemId);
+  const personalizationPrice = (groupId, itemId, letters = 0, quantity = 1) => {
+    const item = personalizationItem(groupId, itemId);
+    if (!item) return null;
+    if (item.pricing === 'included') return 0;
+    if (item.pricing === 'per_letter') return letters ? Math.max(Number(item.minimum || 0), letters * Number(item.price || 0)) : 0;
+    if (item.pricing === 'quantity') return quantity * Number(item.price || 0);
+    return Number(item.price || 0);
+  };
+
   const calculatePrice = (rawConfig, productId) => {
     const config = normalizeConfig(rawConfig);
     const letters = config.personalizedName.length;
     const productBase = Number(PRODUCTS[productId]?.basePrice ?? 60);
+    const lineUpgrade = personalizationPrice('line', config.line);
+    const assemblyUpgrade = personalizationPrice('assembly', config.assembly);
     const base = productBase
-      + (config.line === 'premium' ? PRICES.premiumUpgrade : 0)
-      + (config.assembly === 'contrapino' ? PRICES.contrapinoUpgrade : 0);
+      + (lineUpgrade === null ? (config.line === 'premium' ? PRICES.premiumUpgrade : 0) : lineUpgrade)
+      + (assemblyUpgrade === null ? (config.assembly === 'contrapino' ? PRICES.contrapinoUpgrade : 0) : assemblyUpgrade);
     let name = 0;
-    if (config.nameType === 'resina' && letters) name = PRICES.nameResin;
-    if (config.nameType === 'metal' && letters) name = Math.max(PRICES.nameMetalMinimum, letters * PRICES.nameMetalLetter);
-    const photo = config.photo ? PRICES.photo : 0;
-    const mysteries = config.mysteries ? PRICES.mysteries : 0;
-    const pendants = config.pendants * PRICES.pendant;
+    const dynamicName = personalizationPrice('nameType', config.nameType, letters);
+    if (dynamicName !== null) name = dynamicName;
+    else {
+      if (config.nameType === 'resina' && letters) name = PRICES.nameResin;
+      if (config.nameType === 'metal' && letters) name = Math.max(PRICES.nameMetalMinimum, letters * PRICES.nameMetalLetter);
+    }
+    const photo = config.photo ? (personalizationPrice('extras', 'photo') ?? PRICES.photo) : 0;
+    const mysteries = config.mysteries ? (personalizationPrice('extras', 'mysteries') ?? PRICES.mysteries) : 0;
+    const pendants = config.pendants * (personalizationPrice('pendants', 'pendant', 0, 1) ?? PRICES.pendant);
     return { total: base + name + photo + mysteries + pendants, base, name, photo, mysteries, pendants, letters };
   };
 
@@ -168,7 +185,7 @@
     if (!grid || !Array.isArray(products)) return;
     const cards = products.map((product, index) => `
       <article class="product-card motion-reveal ${index % 4 ? `motion-delay-${Math.min(index % 4, 3)}` : ''}" id="produto-${escapeHtml(product.id)}" data-product-id="${escapeHtml(product.id)}" data-product-category="${escapeHtml(product.category)}" role="listitem">
-        ${window.EncantosCarousel ? window.EncantosCarousel.markup(product, { loading: index === 0 ? 'eager' : 'lazy', fetchPriority: index === 0 ? 'high' : '' }) : `<figure class="product-card-media"><img src="${escapeHtml(product.image)}" width="900" height="900" loading="${index === 0 ? 'eager' : 'lazy'}" decoding="async" alt="${escapeHtml(product.alt || product.title)}"></figure>`}
+        <a class="product-card-media-link" href="produto.html?id=${encodeURIComponent(product.id)}"><figure class="product-card-media"><img src="${escapeHtml(product.image)}" width="900" height="900" loading="${index === 0 ? 'eager' : 'lazy'}" decoding="async" alt="${escapeHtml(product.alt || product.title)}"></figure></a>
         <div class="product-card-body">
           <p class="product-card-category">${escapeHtml(product.category_label || product.category)}</p>
           <h3 class="product-card-title">${escapeHtml(product.title)}</h3>
@@ -178,7 +195,6 @@
         </div>
       </article>`).join('');
     grid.innerHTML = cards + `<div class="products-empty" data-products-empty ${products.length ? 'hidden' : ''} role="status"><div><strong>Novas peças em breve.</strong><span>Ainda não há produtos cadastrados nesta categoria.</span></div></div>`;
-    window.EncantosCarousel?.bind(grid);
   };
 
   const onReady = async () => {
@@ -190,6 +206,7 @@
     const productsGrid = document.querySelector('[data-products-grid]');
     const managedData = await loadManagedProducts();
     const managedProducts = managedData?.products;
+    PERSONALIZATION_GROUPS = managedData?.personalizations?.groups || [];
     if (managedProducts) {
       PRODUCTS = Object.fromEntries(managedProducts.map((product) => [product.id, {
         ...product,
@@ -504,7 +521,7 @@
         if (!product) return;
 
         if (!quantity) {
-          control.innerHTML = `<button class="selection-add" type="button" data-config-open data-product-id="${id}" aria-label="Personalizar e calcular ${product.title}">Personalizar e calcular</button>`;
+          control.innerHTML = `<a class="selection-add" href="produto.html?id=${encodeURIComponent(id)}" aria-label="Ver e personalizar ${product.title}">Ver e personalizar</a>`;
           return;
         }
 
@@ -514,7 +531,7 @@
             <span class="product-selection-copy"><strong>Adicionado à seleção</strong><span>${formatItems(quantity)} configurados</span></span>
             <button class="product-selection-view" type="button" data-selection-open>Ver seleção</button>
           </div>
-          <button class="selection-add selection-add--another" type="button" data-config-open data-product-id="${id}" aria-label="Criar outra configuração de ${product.title}">+ Criar outra configuração</button>`;
+          <a class="selection-add selection-add--another" href="produto.html?id=${encodeURIComponent(id)}" aria-label="Ver e personalizar ${product.title}">Ver e personalizar</a>`;
       });
     };
 

@@ -16,6 +16,7 @@ deployment:
     - /bin/cp em-breve.html $DEPLOYPATH
     - /bin/cp index.html $DEPLOYPATH
     - /bin/cp catalogo.html $DEPLOYPATH
+    - /bin/cp produto.html $DEPLOYPATH
     - /bin/cp privacidade-e-termos.html $DEPLOYPATH
     - /bin/cp robots.txt $DEPLOYPATH
     - /bin/cp sitemap.xml $DEPLOYPATH

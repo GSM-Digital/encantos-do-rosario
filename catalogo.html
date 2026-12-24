@@ -542,6 +542,7 @@
       30%, 72% { border-color: var(--primary); box-shadow: 0 24px 60px rgba(97,131,141,.20); }
     }
 
+    .product-card-media-link { display: block; color: inherit; }
     .product-card-media { position: relative; aspect-ratio: 1; margin: 0; overflow: hidden; background: var(--pearl); }
     .product-card-media:has(.product-carousel-thumbs) { aspect-ratio: auto; overflow: visible; }
     .product-card-media .product-carousel-stage { aspect-ratio: 1; overflow: hidden; }
@@ -1016,8 +1017,7 @@
 
   <script defer src="assets/cookie-consent.js"></script>
   <script defer src="assets/smooth-scroll.js"></script>
-  <script defer src="assets/product-carousel.js?v=gallery-20261223b"></script>
-  <script defer src="assets/catalogo.js?v=sort-20261224"></script>
+  <script defer src="assets/catalogo.js?v=produto-20261224"></script>
 </head>
 
 <body>
@@ -1086,9 +1086,9 @@
 
         <div class="products-grid" data-products-grid role="list" aria-label="Todos os produtos" aria-live="polite">
           <article class="product-card motion-reveal" id="produto-rosario-rosa-da-promessa" data-product-id="rosario-rosa-da-promessa" data-product-category="tercos" role="listitem">
-            <figure class="product-card-media">
+            <a class="product-card-media-link" href="produto.html?id=rosario-rosa-da-promessa"><figure class="product-card-media">
               <img src="assets/produto-rosario-blush.jpg" srcset="assets/produto-rosario-blush-450.jpg 450w, assets/produto-rosario-blush.jpg 900w" sizes="(min-width:1160px) 22vw,(min-width:560px) 46vw,100vw" width="900" height="900" loading="eager" fetchpriority="high" decoding="async" alt="Rosário artesanal de contas rosadas com medalha e crucifixo dourados">
-            </figure>
+            </figure></a>
             <div class="product-card-body">
               <p class="product-card-category">Devoção</p>
               <h3 class="product-card-title">Rosário Rosa da Promessa</h3>
@@ -1099,9 +1099,9 @@
           </article>
 
           <article class="product-card motion-reveal motion-delay-1" id="produto-rosario-perola-da-graca" data-product-id="rosario-perola-da-graca" data-product-category="tercos" role="listitem">
-            <figure class="product-card-media">
+            <a class="product-card-media-link" href="produto.html?id=rosario-perola-da-graca"><figure class="product-card-media">
               <img src="assets/produto-rosario-perolas.jpg" srcset="assets/produto-rosario-perolas-450.jpg 450w, assets/produto-rosario-perolas.jpg 900w" sizes="(min-width:1160px) 22vw,(min-width:560px) 46vw,100vw" width="900" height="900" loading="lazy" decoding="async" alt="Rosário artesanal de pérolas claras com medalha e crucifixo dourados">
-            </figure>
+            </figure></a>
             <div class="product-card-body">
               <p class="product-card-category">Noivas</p>
               <h3 class="product-card-title">Rosário Pérola da Graça</h3>
@@ -1112,9 +1112,9 @@
           </article>
 
           <article class="product-card motion-reveal motion-delay-2" id="produto-rosario-azul-sereno" data-product-id="rosario-azul-sereno" data-product-category="tercos" role="listitem">
-            <figure class="product-card-media">
+            <a class="product-card-media-link" href="produto.html?id=rosario-azul-sereno"><figure class="product-card-media">
               <img src="assets/produto-rosario-sereno.jpg" srcset="assets/produto-rosario-sereno-450.jpg 450w, assets/produto-rosario-sereno.jpg 900w" sizes="(min-width:1160px) 22vw,(min-width:560px) 46vw,100vw" width="900" height="900" loading="lazy" decoding="async" alt="Rosário artesanal de contas azul-sereno com medalha e crucifixo prateados">
-            </figure>
+            </figure></a>
             <div class="product-card-body">
               <p class="product-card-category">Sacramentos</p>
               <h3 class="product-card-title">Rosário Azul Sereno</h3>
@@ -1125,9 +1125,9 @@
           </article>
 
           <article class="product-card motion-reveal motion-delay-3" id="produto-dezena-manto-de-maria" data-product-id="dezena-manto-de-maria" data-product-category="tercos" role="listitem">
-            <figure class="product-card-media">
+            <a class="product-card-media-link" href="produto.html?id=dezena-manto-de-maria"><figure class="product-card-media">
               <img src="assets/produto-dezena-perolas.jpg" srcset="assets/produto-dezena-perolas-450.jpg 450w, assets/produto-dezena-perolas.jpg 900w" sizes="(min-width:1160px) 22vw,(min-width:560px) 46vw,100vw" width="900" height="900" loading="lazy" decoding="async" alt="Dezena artesanal de pérolas com medalha mariana e crucifixo dourado">
-            </figure>
+            </figure></a>
             <div class="product-card-body">
               <p class="product-card-category">Família</p>
               <h3 class="product-card-title">Dezena Manto de Maria</h3>
