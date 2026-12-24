@@ -205,7 +205,60 @@
           `<button class="products-filter-button" type="button" data-category="${escapeHtml(category.id)}" data-subcategory="${escapeHtml(sub.id)}" aria-pressed="false" style="display:none">${escapeHtml(sub.name)}</button>`).join('')
       ).join('');
     }
-    const productCards = productsGrid ? [...productsGrid.querySelectorAll('[data-product-id]')] : [];
+    const getProductCards = () => productsGrid ? [...productsGrid.querySelectorAll('[data-product-id]')] : [];
+    let productCards = getProductCards();
+    const sortSelect = document.querySelector('[data-products-sort]');
+    const productPrice = (product) => {
+      const price = Number(product?.base_price ?? product?.basePrice ?? 0);
+      return Number.isFinite(price) && price > 0 ? price : null;
+    };
+    const recencyValue = (product, fallbackIndex) => {
+      const stamp = Date.parse(product?.updated_at || product?.created_at || '');
+      if (Number.isFinite(stamp)) return stamp;
+      const position = Number(product?.position);
+      if (Number.isFinite(position) && position > 0) return position;
+      return fallbackIndex;
+    };
+    const compareProducts = (a, b, mode, indexA, indexB) => {
+      if (mode === 'menor-preco' || mode === 'maior-preco') {
+        const priceA = productPrice(a);
+        const priceB = productPrice(b);
+        if (priceA === null && priceB === null) return 0;
+        if (priceA === null) return 1;
+        if (priceB === null) return -1;
+        return mode === 'menor-preco' ? priceA - priceB : priceB - priceA;
+      }
+      if (mode === 'nome-az' || mode === 'nome-za') {
+        const compared = String(a?.title || '').localeCompare(String(b?.title || ''), 'pt-BR', { sensitivity: 'base' });
+        return mode === 'nome-az' ? compared : -compared;
+      }
+      const featuredA = a?.featured ? 1 : 0;
+      const featuredB = b?.featured ? 1 : 0;
+      if (featuredA !== featuredB) return featuredB - featuredA;
+      return recencyValue(b, indexB) - recencyValue(a, indexA);
+    };
+    const applyProductSort = () => {
+      if (!productsGrid) return;
+      const mode = sortSelect?.value || 'relevantes';
+      const cards = getProductCards();
+      const decorated = cards.map((card, index) => {
+        const product = managedProducts?.find((item) => item.id === card.dataset.productId) || PRODUCTS[card.dataset.productId] || {
+          id: card.dataset.productId,
+          title: card.querySelector('.product-card-title')?.textContent || '',
+          base_price: 0,
+          featured: false,
+          position: index + 1
+        };
+        return { card, product, index };
+      });
+      decorated.sort((left, right) => compareProducts(left.product, right.product, mode, left.index, right.index) || left.index - right.index);
+      const empty = productsGrid.querySelector('[data-products-empty]');
+      decorated.forEach(({ card }) => productsGrid.append(card));
+      if (empty) productsGrid.append(empty);
+      productCards = getProductCards();
+    };
+    applyProductSort();
+    sortSelect?.addEventListener('change', applyProductSort);
     const emptyState = document.querySelector('[data-products-empty]');
     const drawer = document.querySelector('[data-selection-drawer]');
     const drawerItems = document.querySelector('[data-selection-items]');
@@ -386,7 +439,7 @@
 
       const showCategory = (category, activeControl, { moveControl = true } = {}) => {
         let visibleCount = 0;
-        productCards.forEach((card) => {
+        getProductCards().forEach((card) => {
           const subcategory = activeControl?.dataset.subcategory || '';
           const product = managedProducts?.find((item) => item.id === card.dataset.productId);
           const attached = Array.isArray(product?.categories) && product.categories.length ? product.categories : [card.dataset.productCategory];

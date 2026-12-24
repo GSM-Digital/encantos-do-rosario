@@ -280,6 +280,8 @@ function catalog_normalize_product(array $raw): array
         'status' => $status,
         'active' => $status === 'published',
         'position' => max(0, min(9999, (int) ($raw['position'] ?? 0))),
+        'created_at' => catalog_clean_text($raw['created_at'] ?? '', 50),
+        'updated_at' => catalog_clean_text($raw['updated_at'] ?? '', 50),
     ];
 }
 

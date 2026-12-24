@@ -469,7 +469,22 @@
       line-height: 1.72;
     }
 
-    .products-filter-shell { min-width: 0; margin: 0 0 clamp(30px, 5vw, 44px); }
+    .products-filter-shell { min-width: 0; margin: 0 0 clamp(30px, 5vw, 44px); display: grid; gap: 14px; }
+    .products-sort { display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-width: 0; }
+    .products-sort label { color: var(--ink-muted); font: 500 12px/1 "DM Sans", system-ui, sans-serif; white-space: nowrap; }
+    .products-sort select {
+      min-width: min(100%, 220px);
+      min-height: 48px;
+      padding: 0 40px 0 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%2361838d' stroke-width='1.6' d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E") no-repeat right 16px center;
+      color: var(--ink);
+      font: 500 16px/1 "DM Sans", system-ui, sans-serif;
+      appearance: none;
+      cursor: pointer;
+    }
+    .products-sort select:focus { outline: 2px solid var(--primary); outline-offset: 2px; border-color: var(--primary); }
     .products-filter {
       display: flex;
       align-items: center;
@@ -626,8 +641,14 @@
 
     @media (min-width: 560px) { .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (min-width: 900px) {
+      .products-filter-shell { grid-template-columns: 1fr; }
       .products-filter { justify-content: center; flex-wrap: wrap; overflow: visible; padding: 3px; }
       .products-filter-button { padding-inline: 22px; }
+      .products-sort { justify-content: flex-end; }
+    }
+    @media (max-width: 899px) {
+      .products-sort { justify-content: stretch; }
+      .products-sort select { width: 100%; }
     }
     @media (min-width: 1160px) {
       .products-section { padding: clamp(100px, 8vw, 138px) clamp(34px, 4.5vw, 74px) clamp(130px, 12vw, 190px); }
@@ -996,7 +1017,7 @@
   <script defer src="assets/cookie-consent.js"></script>
   <script defer src="assets/smooth-scroll.js"></script>
   <script defer src="assets/product-carousel.js?v=gallery-20261223b"></script>
-  <script defer src="assets/catalogo.js?v=gallery-20261223b"></script>
+  <script defer src="assets/catalogo.js?v=sort-20261224"></script>
 </head>
 
 <body>
@@ -1050,6 +1071,16 @@
             <button class="products-filter-button" type="button" data-category="terco-veiculo" aria-pressed="false">Terço veículo</button>
             <button class="products-filter-button" type="button" data-category="conjuntos" aria-pressed="false">Conjuntos</button>
             <button class="products-filter-button" type="button" data-category="brincos" aria-pressed="false">Brincos</button>
+          </div>
+          <div class="products-sort">
+            <label for="products-sort">Ordenar</label>
+            <select id="products-sort" data-products-sort>
+              <option value="relevantes" selected>Mais relevantes</option>
+              <option value="menor-preco">Menor preço</option>
+              <option value="maior-preco">Maior preço</option>
+              <option value="nome-az">Nome: A a Z</option>
+              <option value="nome-za">Nome: Z a A</option>
+            </select>
           </div>
         </nav>
 
