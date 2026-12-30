@@ -352,4 +352,122 @@
       if (!confirm('Deseja alterar a visibilidade deste produto?')) event.preventDefault();
     });
   });
+
+  const personalizationForm = document.querySelector('.personalization-form');
+  if (personalizationForm) {
+    const csrf = personalizationForm.querySelector('input[name="csrf"]')?.value || '';
+    const status = document.querySelector('[data-personalization-status]');
+    let armed = null;
+    let resetTimer = null;
+    let deleting = false;
+
+    const resetConfirmation = () => {
+      clearTimeout(resetTimer);
+      resetTimer = null;
+      if (armed) {
+        armed.classList.remove('is-confirming');
+        armed.querySelector('.personalization-delete-text').textContent = 'Remover';
+        armed.setAttribute('aria-label', 'Remover ' + armed.dataset.itemName);
+        armed = null;
+      }
+    };
+
+    document.addEventListener('click', (event) => {
+      if (armed && !armed.contains(event.target)) resetConfirmation();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') resetConfirmation();
+    });
+    document.addEventListener('focusin', (event) => {
+      if (armed && event.target !== armed && !armed.contains(event.target)) resetConfirmation();
+    });
+
+    personalizationForm.addEventListener('submit', (event) => {
+      if (deleting) {
+        event.preventDefault();
+        if (status) status.textContent = 'Aguarde a exclusão terminar para salvar.';
+      }
+    });
+
+    personalizationForm.querySelectorAll('[data-delete-personalization]').forEach((button) => {
+      button.addEventListener('click', async (event) => {
+        if (deleting || event.detail > 1) return;
+        const row = button.closest('.personalization-item');
+        const text = button.querySelector('.personalization-delete-text');
+        if (armed !== button) {
+          resetConfirmation();
+          armed = button;
+          button.classList.add('is-confirming');
+          text.textContent = 'Confirmar';
+          button.setAttribute('aria-label', 'Confirmar exclusão de ' + button.dataset.itemName);
+          resetTimer = setTimeout(resetConfirmation, 4000);
+          return;
+        }
+
+        resetConfirmation();
+        row.querySelector('.personalization-delete-error')?.remove();
+        deleting = true;
+        button.disabled = true;
+        button.setAttribute('aria-busy', 'true');
+        text.textContent = 'Excluindo…';
+        const allButtons = [...personalizationForm.querySelectorAll('[data-delete-personalization]')];
+        allButtons.forEach((other) => { other.disabled = true; });
+
+        try {
+          const response = await fetch('./?aba=personalizacoes', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+              'Accept': 'application/json'
+            },
+            body: new URLSearchParams({
+              action: 'delete_personalization',
+              csrf,
+              group: button.dataset.group,
+              item: button.dataset.item,
+              confirm: '1'
+            })
+          });
+          let result = null;
+          try { result = await response.json(); } catch (_) { /* sessão ou resposta inválida */ }
+          if (!response.ok || !result || result.ok !== true) {
+            throw new Error((result && result.error) || 'Não foi possível excluir esta opção. Tente novamente.');
+          }
+          const next = row.nextElementSibling?.querySelector('[data-delete-personalization]')
+            || row.parentElement?.querySelector('input[name^="new_item_name"]');
+          row.remove();
+          if (status) {
+            status.className = 'notice notice-success';
+            status.hidden = false;
+            status.textContent = 'Opção «' + button.dataset.itemName + '» excluída.';
+          }
+          allButtons.forEach((other) => { other.disabled = false; });
+          next?.focus({ preventScroll: true });
+        } catch (error) {
+          const message = document.createElement('p');
+          message.className = 'personalization-delete-error';
+          message.setAttribute('role', 'alert');
+          message.textContent = error instanceof TypeError
+            ? 'Não foi possível excluir esta opção. Verifique sua conexão e tente novamente.'
+            : error.message;
+          row.append(message);
+          button.disabled = false;
+          button.removeAttribute('aria-busy');
+          text.textContent = 'Remover';
+        } finally {
+          deleting = false;
+          allButtons.forEach((other) => { other.disabled = false; });
+        }
+      });
+    });
+  }
+
+  // Mantém a cor de Ocultar/Publicar de acordo com o texto atual do botão.
+  document.querySelectorAll('.row-actions form[data-confirm-archive] .text-action').forEach((button) => {
+    const syncColor = () => button.classList.toggle('text-action-hide', button.textContent.trim() === 'Ocultar');
+    syncColor();
+    new MutationObserver(syncColor).observe(button, { childList: true, characterData: true, subtree: true });
+  });
+
 })();

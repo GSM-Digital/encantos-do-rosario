@@ -16,7 +16,7 @@ function admin_escape($value): string
 function admin_asset_url(string $href, string $file): string
 {
     $version = is_file($file) ? (string) filemtime($file) : (string) time();
-    return $href . '?v=' . rawurlencode($version);
+    return $href . '?v=' . rawurlencode($version . '-20261230-alinhamento');
 }
 
 function admin_max_photos(): int
@@ -358,6 +358,60 @@ if (!$postTooLarge && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['
     }
 }
 
+if (!$postTooLarge && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'delete_personalization') {
+    $deleteResponse = static function (int $status, array $body): void {
+        http_response_code($status);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        exit;
+    };
+    if (!$isAuthenticated) {
+        $deleteResponse(401, ['ok' => false, 'error' => 'Sua sessão expirou. Entre novamente para excluir esta opção.']);
+    }
+    if (!admin_csrf_valid()) {
+        $deleteResponse(403, ['ok' => false, 'error' => 'A sessão expirou. Recarregue a página e tente novamente.']);
+    }
+    $deleteGroup = $_POST['group'] ?? null;
+    $deleteItem = $_POST['item'] ?? null;
+    if (!is_string($deleteGroup) || !is_string($deleteItem) || $deleteGroup === '' || $deleteItem === '' || ($_POST['confirm'] ?? '') !== '1') {
+        $deleteResponse(400, ['ok' => false, 'error' => 'Não foi possível identificar a opção a excluir.']);
+    }
+    $deleteLock = @fopen(catalog_private_directory() . '/encantos-personalizacoes.lock', 'c');
+    if ($deleteLock === false || !flock($deleteLock, LOCK_EX)) {
+        $deleteResponse(500, ['ok' => false, 'error' => 'Não foi possível excluir esta opção. Tente novamente.']);
+    }
+    try {
+        $current = catalog_load_personalizations();
+        $found = false;
+        foreach ($current['groups'] as $groupIndex => $group) {
+            if ((string) $group['id'] !== $deleteGroup) continue;
+            foreach ($group['items'] as $itemIndex => $item) {
+                if ((string) $item['id'] !== $deleteItem) continue;
+                if (count($group['items']) <= 1) {
+                    throw new RuntimeException('Mantenha pelo menos um item em «' . $group['name'] . '». Desmarque «Mostrar esta opção» para ocultá-lo.');
+                }
+                array_splice($current['groups'][$groupIndex]['items'], $itemIndex, 1);
+                $found = true;
+                break 2;
+            }
+        }
+        if (!$found) {
+            flock($deleteLock, LOCK_UN);
+            fclose($deleteLock);
+            $deleteResponse(404, ['ok' => false, 'error' => 'Esta opção não foi encontrada.']);
+        }
+        catalog_save_personalizations(['groups' => $current['groups']]);
+        flock($deleteLock, LOCK_UN);
+        fclose($deleteLock);
+        $deleteResponse(200, ['ok' => true]);
+    } catch (Throwable $exception) {
+        error_log('Encantos Gestão: ' . $exception->getMessage());
+        flock($deleteLock, LOCK_UN);
+        fclose($deleteLock);
+        $deleteResponse(422, ['ok' => false, 'error' => $exception->getMessage()]);
+    }
+}
+
 if (!$postTooLarge && $isAuthenticated && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $action = (string) ($_POST['action'] ?? '');
     $postedAction = $action;
@@ -383,6 +437,10 @@ if (!$postTooLarge && $isAuthenticated && ($_SERVER['REQUEST_METHOD'] ?? '') ===
                 $map[$product['id']] = $index;
             }
             if ($action === 'save_personalizations') {
+                $personalizationLock = @fopen(catalog_private_directory() . '/encantos-personalizacoes.lock', 'c');
+                if ($personalizationLock === false || !flock($personalizationLock, LOCK_EX)) {
+                    throw new RuntimeException('Não foi possível salvar as personalizações. Tente novamente.');
+                }
                 $current = catalog_load_personalizations();
                 $groups = [];
                 foreach ($current['groups'] as $group) {
@@ -902,6 +960,7 @@ $pageTitle = $showPersonalizations
     <?php if ($showPersonalizations): ?>
     <header class="admin-topbar"><div><p class="eyebrow">Catálogo</p><h1 class="admin-title">Personalizações</h1><p class="admin-intro">Aqui você muda o nome e o preço extra de cada opção da calculadora. O que estiver desligado some da página da peça.</p></div></header>
     <?php if ($error !== ''): ?><p class="notice notice-error" role="alert"><?= admin_escape($error) ?></p><?php elseif ($notice !== ''): ?><p class="notice notice-success" role="status"><?= admin_escape($notice) ?></p><?php endif; ?>
+    <p class="notice" role="status" aria-live="polite" data-personalization-status hidden></p>
     <form method="post" class="personalization-form">
       <input type="hidden" name="csrf" value="<?= admin_escape($_SESSION['csrf']) ?>">
       <input type="hidden" name="action" value="save_personalizations">
@@ -910,19 +969,19 @@ $pageTitle = $showPersonalizations
         <h2><?= admin_escape($group['name']) ?></h2>
         <p class="help">Edite o nome e o valor adicional. Deixe o preço em 0 quando a opção já estiver inclusa.</p>
         <?php foreach ($group['items'] as $item): ?>
-        <div class="personalization-item">
-          <label>Nome<input class="input" name="item_name[<?= admin_escape($group['id']) ?>][<?= admin_escape($item['id']) ?>]" value="<?= admin_escape($item['name']) ?>" maxlength="80" required></label>
-          <label>Preço adicional (R$)<input class="input" name="item_price[<?= admin_escape($group['id']) ?>][<?= admin_escape($item['id']) ?>]" value="<?= admin_escape(number_format((float) $item['price'], 2, ',', '.')) ?>" inputmode="decimal"></label>
+        <div class="personalization-item<?= ($item['pricing'] ?? '') === 'per_letter' ? ' has-minimum' : '' ?>">
+          <label><span>Nome</span><input class="input" name="item_name[<?= admin_escape($group['id']) ?>][<?= admin_escape($item['id']) ?>]" value="<?= admin_escape($item['name']) ?>" maxlength="80" required></label>
+          <label><span>Preço adicional (R$)</span><input class="input" name="item_price[<?= admin_escape($group['id']) ?>][<?= admin_escape($item['id']) ?>]" value="<?= admin_escape(number_format((float) $item['price'], 2, ',', '.')) ?>" inputmode="decimal"></label>
           <?php if (($item['pricing'] ?? '') === 'per_letter'): ?>
-          <label>Valor mínimo (R$)<input class="input" name="item_minimum[<?= admin_escape($group['id']) ?>][<?= admin_escape($item['id']) ?>]" value="<?= admin_escape(number_format((float) ($item['minimum'] ?? 0), 2, ',', '.')) ?>" inputmode="decimal"></label>
+          <label><span>Valor mínimo (R$)</span><input class="input" name="item_minimum[<?= admin_escape($group['id']) ?>][<?= admin_escape($item['id']) ?>]" value="<?= admin_escape(number_format((float) ($item['minimum'] ?? 0), 2, ',', '.')) ?>" inputmode="decimal"></label>
           <?php endif; ?>
           <label class="check"><input type="checkbox" name="item_active[<?= admin_escape($group['id']) ?>][<?= admin_escape($item['id']) ?>]" value="1" <?= !empty($item['active']) ? 'checked' : '' ?>> Mostrar esta opção</label>
-          <label class="check"><input type="checkbox" name="remove_item[<?= admin_escape($group['id']) ?>][]" value="<?= admin_escape($item['id']) ?>"> Remover</label>
+          <button type="button" class="personalization-delete" data-delete-personalization data-group="<?= admin_escape($group['id']) ?>" data-item="<?= admin_escape($item['id']) ?>" data-item-name="<?= admin_escape($item['name']) ?>" aria-label="<?= admin_escape('Remover ' . $item['name']) ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v6m4-6v6"/></svg><span class="personalization-delete-text">Remover</span></button>
         </div>
         <?php endforeach; ?>
         <div class="personalization-item">
-          <label>Novo item<input class="input" name="new_item_name[<?= admin_escape($group['id']) ?>]" maxlength="80" placeholder="Nome da nova opção"></label>
-          <label>Preço do novo item (R$)<input class="input" name="new_item_price[<?= admin_escape($group['id']) ?>]" inputmode="decimal" placeholder="0,00"></label>
+          <label><span>Novo item</span><input class="input" name="new_item_name[<?= admin_escape($group['id']) ?>]" maxlength="80" placeholder="Nome da nova opção"></label>
+          <label><span>Preço do novo item (R$)</span><input class="input" name="new_item_price[<?= admin_escape($group['id']) ?>]" inputmode="decimal" placeholder="0,00"></label>
         </div>
       </section>
       <?php endforeach; ?>
@@ -985,7 +1044,7 @@ $pageTitle = $showPersonalizations
         <span class="catalog-meta"><?= admin_escape(implode(' · ', array_map(static function ($id) use ($categoryLabels) { return $categoryLabels[$id] ?? $id; }, $product['categories'] ?? [$product['category']]))) ?></span>
         <strong><?= (float) $product['base_price'] > 0 ? 'R$ ' . number_format((float) $product['base_price'], 2, ',', '.') : 'A definir' ?></strong>
         <span class="status <?= catalog_is_published($product) ? 'is-active' : '' ?>"><?= catalog_is_published($product) ? 'Publicado' : 'Rascunho' ?></span>
-        <div class="row-actions"><a class="icon-btn" href="<?= admin_escape(admin_editor_url($product['id'])) ?>" aria-label="Editar <?= admin_escape($product['title']) ?>">✎</a><form method="post" data-confirm-archive><input type="hidden" name="csrf" value="<?= admin_escape($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="toggle"><input type="hidden" name="id" value="<?= admin_escape($product['id']) ?>"><button class="text-action" type="submit" aria-label="<?= catalog_is_published($product) ? 'Ocultar' : 'Publicar' ?> <?= admin_escape($product['title']) ?>"><?= catalog_is_published($product) ? 'Ocultar' : 'Publicar' ?></button></form></div>
+        <div class="row-actions"><a class="icon-btn" href="<?= admin_escape(admin_editor_url($product['id'])) ?>" aria-label="Editar <?= admin_escape($product['title']) ?>">✎</a><form method="post" data-confirm-archive><input type="hidden" name="csrf" value="<?= admin_escape($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="toggle"><input type="hidden" name="id" value="<?= admin_escape($product['id']) ?>"><button class="text-action<?= catalog_is_published($product) ? ' text-action-hide' : '' ?>" type="submit" aria-label="<?= catalog_is_published($product) ? 'Ocultar' : 'Publicar' ?> <?= admin_escape($product['title']) ?>"><?= catalog_is_published($product) ? 'Ocultar' : 'Publicar' ?></button></form></div>
       </article>
       <?php endforeach; ?>
     </div>
